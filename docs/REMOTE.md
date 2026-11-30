@@ -34,7 +34,7 @@ uv run --with-requirements requirements.txt python script/run_mujoco_remote.py
 
 浏览器在本机运行 MuJoCo 3.11 WebAssembly，支持键盘、触屏及标准映射的 Xbox 手柄。手机可同时按住前进和跳跃。按一下已配对手柄上的按钮可让浏览器识别手柄。曲线导出在桌面版使用。[打开在线遥控演示](https://nhk-dot.github.io/78dog/)
 
-手机横屏时，左侧十字键控制前后和横移，右侧摇杆左右转向、上下调俯仰。右上角显示实测速度、俯仰和接地轮数。成功触发跳跃播放 Wilhelm scream，重置播放一声轻声的 “OK”。右上角的扬声器可静音；使用实体手柄时，先轻触页面以启用浏览器音频。[跳跃音效](https://www.myinstants.com/en/instant/wilhelm-scream/) · [重置音效](https://www.myinstants.com/en/instant/black-guy-ok-in-jungle/)
+手机横屏时，左侧十字键控制前后和横移，右侧摇杆左右转向、上下调俯仰。右上角显示实测速度、俯仰和接地轮数。跳跃腾空后，第一只轮子着地时播放一次 Wilhelm scream，重置播放一声轻声的 “OK”。右上角的扬声器可静音；使用实体手柄时，先轻触页面以启用浏览器音频。[落地音效](https://www.myinstants.com/en/instant/wilhelm-scream/) · [重置音效](https://www.myinstants.com/en/instant/black-guy-ok-in-jungle/)
 
 重建网页时，在仓库根目录执行以下命令。构建脚本从当前桌面模型提取碰撞凸包、CAD 外观和站姿标定；`gh-pages` 分支发布 `web/dist/` 的内容。
 

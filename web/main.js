@@ -163,11 +163,13 @@ async function start() {
   function frame(now) {
     const target = command();
     if (reset) { robot.reset(); credit = 0; sounds.play('reset'); }
-    else if (jump && robot.requestJump(target)) sounds.play('jump');
+    else if (jump) robot.requestJump(target);
     jump = reset = false;
     credit += Math.min(.064, (now-last)/1000);
     last = now;
+    const awaitingLanding = robot.jumping && robot.landing === null;
     while (credit >= config.dt) { robot.step(target); credit -= config.dt; }
+    if (awaitingLanding && robot.landing !== null) sounds.play('jump');
     if (now >= readout) { measurements(); readout = now + 65; }
     view.draw(robot);
     requestAnimationFrame(frame);
