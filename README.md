@@ -8,9 +8,11 @@
 | :---: | :---: | :---: |
 | [![原地跳跃动图](artifacts/gif/原地跳跃_净空8.01cm_20fps_20261201_0050.gif)](artifacts/mp4/原地跳跃_120fps_20261130_2353.mp4) | [![平滑滚动动图](artifacts/gif/滚动_膝角75度平滑启停_20fps_20261201_0050.gif)](artifacts/mp4/滚动_膝角75度平滑启停_120fps_20261130_2353.mp4) | [![目标轮速 823.7 rpm 前行动图](artifacts/gif/前行_膝角75度_目标轮速823.7rpm_20fps_20261201_0050.gif)](artifacts/mp4/前行_48V膝角75度_平地稳态70pct_轮速823.7rpm_120fps_20261201_0003.mp4) |
 
-[下载 URDF 和网格](artifacts/zip/四轮机器人_48V腿34.4Nm轮9Nm_网格修复_20261130_2345.zip?raw=1) · [物料清单（BOM）](docs/bom17000元/) · [功率报告](artifacts/pdf/功率报告_48V跳跃8.01cm与75度前行_含历史对照_20261201_0006.pdf)
+## 项目资料
 
-[CAD图纸](cad/最终狗定稿/) · 打开 `狗定稿.STEP`。
+[CAD图纸](cad/最终狗定稿/) · [下载 URDF 和网格](artifacts/zip/四轮机器人_48V腿34.4Nm轮9Nm_网格修复_20261130_2345.zip?raw=1) · [物料清单（BOM）](docs/bom17000元/) · [功率报告](artifacts/pdf/功率报告_48V跳跃8.01cm与75度前行_含历史对照_20261201_0006.pdf) · [模型参数与重建](docs/MODEL.md) · [归档规则](AGENTS.md) · [历史版本](old/README.md)
+
+打开 CAD 装配文件 `狗定稿.STEP`。
 
 ## 跑起来
 
@@ -21,5 +23,3 @@ uv run --with-requirements requirements.txt python script/run_mujoco_jump.py
 ```
 
 按 `R` 重播。看滚动就把脚本换成 `script/run_mujoco_demo.py`。
-
-[模型参数与重建](docs/MODEL.md) · [归档规则](AGENTS.md) · [历史版本](old/README.md)
