@@ -5,7 +5,7 @@ from pathlib import Path
 import mujoco
 
 
-MODEL_DIR = Path(__file__).resolve().parent / "model"
+MODEL_DIR = Path(__file__).resolve().parents[1] / "model"
 
 
 def main() -> None:

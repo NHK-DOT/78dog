@@ -7,7 +7,7 @@ from xml.etree import ElementTree as ET
 import numpy as np
 
 
-MODEL_DIR = Path(__file__).resolve().parent / "model"
+MODEL_DIR = Path(__file__).resolve().parents[1] / "model"
 FLAT_PARTS = (326, 327, 339, 367, 368)
 FACET = np.dtype([("normal", "<f4", (3,)), ("vertices", "<f4", (3, 3)), ("flags", "<u2")])
 

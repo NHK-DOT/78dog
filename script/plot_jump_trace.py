@@ -1,7 +1,7 @@
 """Record one MuJoCo jump, or plot a previously recorded CSV.
 
-    .venv/bin/python plot_jump_trace.py record
-    /usr/bin/python3 plot_jump_trace.py plot <recorded.csv> --title "IM6014"
+    .venv/bin/python script/plot_jump_trace.py record
+    /usr/bin/python3 script/plot_jump_trace.py plot <recorded.csv> --title "IM6014"
 """
 
 import argparse
@@ -17,7 +17,7 @@ from zoneinfo import ZoneInfo
 LEGS = ("左前", "右前", "左后", "右后")
 JOINTS = ("髋", "大腿", "小腿", "轮")
 SIGNALS = ("torque_Nm", "speed_rad_s", "speed_rpm")
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def publish(source, base, label, timestamp):

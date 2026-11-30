@@ -6,7 +6,7 @@ import mujoco
 import numpy as np
 
 
-MODEL_DIR = Path(__file__).resolve().parent / "model"
+MODEL_DIR = Path(__file__).resolve().parents[1] / "model"
 WHEELS = {"左前轮", "右前轮", "左后轮", "右后轮"}
 STEPS = 1000
 

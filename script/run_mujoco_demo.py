@@ -11,7 +11,7 @@ import numpy as np
 
 from motor_limits import limit_h55, limit_im6014
 
-SCENE = Path(__file__).resolve().parent / "model" / "scene.xml"
+SCENE = Path(__file__).resolve().parents[1] / "model" / "scene.xml"
 FORWARD_START = 2.0
 REVERSE_START = 8.0
 ROLL_SECONDS = 4.8

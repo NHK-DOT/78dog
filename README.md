@@ -8,14 +8,16 @@
 
 [下载 URDF 和网格](artifacts/zip/四轮机器人_48V腿34.4Nm轮9Nm_网格修复_20261130_2345.zip?raw=1) · [功率报告](artifacts/pdf/功率报告_48V跳跃8.01cm与75度前行_含历史对照_20261201_0006.pdf)
 
+查看定稿 CAD 时，先取得[完整 STEP 装配目录](cad/最终狗定稿/)，再用 CAD 软件打开其中的 `狗定稿.STEP`。
+
 ## 跑起来
 
 在仓库目录运行：
 
 ```bash
-uv run --with-requirements requirements.txt python run_mujoco_jump.py
+uv run --with-requirements requirements.txt python script/run_mujoco_jump.py
 ```
 
-按 `R` 重播。看滚动就把脚本换成 `run_mujoco_demo.py`。
+按 `R` 重播。看滚动就把脚本换成 `script/run_mujoco_demo.py`。
 
-[模型参数与重建](MODEL.md) · [归档规则](AGENTS.md) · [历史版本](old/README.md)
+[模型参数与重建](docs/MODEL.md) · [归档规则](AGENTS.md) · [历史版本](old/README.md)
