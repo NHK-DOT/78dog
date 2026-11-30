@@ -1,6 +1,8 @@
 # 78dog · 四轮腿机器人
 
-<img src="artifacts/png/整机CAD_定稿外观_20261201_0107.png" alt="78dog 四轮腿机器人整机 CAD 图" width="480">
+<p align="center">
+  <img src="artifacts/png/整机CAD_定稿外观_20261201_0107.png" alt="78dog 四轮腿机器人整机 CAD 图" width="480">
+</p>
 
 四轮以 75° 膝角贴地滚动，也能一起蹬地起跳。在 48 V 的 MuJoCo 仿真中，四轮同时腾空 **0.244 秒**，最低轮缘离地 **8.01 厘米**。
 
