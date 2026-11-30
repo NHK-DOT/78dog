@@ -82,6 +82,7 @@ export class Robot {
       this.message = '';
     }
     this.messageUntil = this.d.time + 1.5;
+    return this.jumping;
   }
 
   step(target) {

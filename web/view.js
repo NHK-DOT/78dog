@@ -5,8 +5,8 @@ export function makeView(canvas, bytes, config) {
   const renderer = new THREE.WebGLRenderer({canvas, antialias: true, alpha: false});
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.6));
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xe5e9e6);
-  scene.fog = new THREE.FogExp2(0xe5e9e6, .28);
+  scene.background = new THREE.Color(0x050506);
+  scene.fog = new THREE.FogExp2(0x050506, .115);
   const camera = new THREE.PerspectiveCamera(36, 1, .035, 32);
   camera.up.set(0, 0, 1);
   const controls = new OrbitControls(camera, canvas);
@@ -15,10 +15,11 @@ export function makeView(canvas, bytes, config) {
   controls.maxDistance = 4;
   controls.maxPolarAngle = Math.PI*.48;
   const origin = new THREE.Vector3();
+  const framing = () => Math.max(1.2, 1.32*canvas.clientHeight/canvas.clientWidth);
+  let lastFraming = framing();
   function resetCamera() {
     controls.target.copy(origin);
-    const distance = Math.max(1.18, 1.31*canvas.clientHeight/canvas.clientWidth);
-    camera.position.copy(origin).addScaledVector(new THREE.Vector3(.98, 1.02, .59), distance);
+    camera.position.copy(origin).addScaledVector(new THREE.Vector3(.98, 1.02, .59), framing());
     controls.update();
   }
   const sky = new THREE.HemisphereLight(0xfffdf7, 0x839189, 2.3);
@@ -28,8 +29,8 @@ export function makeView(canvas, bytes, config) {
   const tile = document.createElement('canvas');
   tile.width = tile.height = 128;
   const pen = tile.getContext('2d');
-  pen.fillStyle = '#e4e9e4'; pen.fillRect(0,0,128,128);
-  pen.fillStyle = '#aebeb1'; pen.fillRect(0,0,2,128); pen.fillRect(0,0,128,2);
+  pen.fillStyle = '#0b0c0e'; pen.fillRect(0,0,128,128);
+  pen.fillStyle = '#34363a'; pen.fillRect(0,0,2,128); pen.fillRect(0,0,128,2);
   const texture = new THREE.CanvasTexture(tile);
   texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
   texture.repeat.set(120,120);
@@ -59,8 +60,7 @@ export function makeView(canvas, bytes, config) {
     geometry.setIndex(new THREE.BufferAttribute(faces, 1));
     geometry.computeVertexNormals();
     const wheel = config.wheel_bodies.includes(body);
-    const color = wheel ? 0x252b2a : body === config.chassis ? 0x535e5a :
-      (body-2)%4 === 1 ? 0xa54c31 : 0x727d78;
+    const color = wheel ? 0x36383b : body === config.chassis ? 0x777b80 : 0x96999d;
     const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({color, roughness:.7, metalness:.24}));
     scene.add(mesh);
     return [body, mesh];
@@ -73,6 +73,9 @@ export function makeView(canvas, bytes, config) {
     draw(robot) {
       if (width !== canvas.clientWidth || height !== canvas.clientHeight) {
         width = canvas.clientWidth; height = canvas.clientHeight;
+        const nextFraming = framing();
+        camera.position.sub(controls.target).multiplyScalar(nextFraming/lastFraming).add(controls.target);
+        lastFraming = nextFraming;
         renderer.setSize(width, height, false);
         camera.aspect = width/height;
         camera.updateProjectionMatrix();
