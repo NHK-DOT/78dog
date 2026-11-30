@@ -27,22 +27,39 @@ def main():
             assert rot[2, 2] > .94 and not np.any(d.warning.number)
             print(f"{name} {sign:+}: {actual[axis]:+.3f}")
 
-    # Queue a jump while rolling and continue stepping through recovery.
-    robot.reset()
-    for i in range(950):
-        robot.drive(idle if i < 300 else np.array([.5, 0, 0, 0]))
-    peak_clearance = 0.
-    for i in range(2200):
-        robot.drive(idle, jump=i == 0)
-        if robot.phase == "Airborne":
-            peak_clearance = max(peak_clearance, robot.wheel_clearance())
-    assert robot.touchdown is not None and robot.touchdown - robot.takeoff > .15
-    assert peak_clearance > .04 and not robot.jumping and not robot.jump_requested
-    start = robot.data.qpos[1]
-    for _ in range(650):
-        robot.drive(np.array([.4, 0, 0, 0]))
-    assert robot.data.qpos[1] - start > .25 and not np.any(robot.data.warning.number)
-    print(f"Queued jump reached {100*peak_clearance:.1f} cm; drive resumed after landing")
+    for speed in (-FULL_SCALE[0], 0., FULL_SCALE[0]):
+        robot.reset()
+        target = np.array([speed, 0, 0, 0])
+        for _ in range(1150):
+            robot.drive(target)
+        assert abs(robot.data.qvel[1] - speed) < .05
+        rpm = np.mean(robot.data.qvel[robot.wheel_dofs]) * 30/np.pi
+        peak, positions = 0., []
+        for i in range(1400):
+            robot.drive(target, jump=i == 0)
+            if robot.phase == "Airborne":
+                positions.append(robot.data.qpos[1])
+                peak = max(peak, robot.wheel_clearance())
+        travel = positions[-1] - positions[0]
+        assert robot.touchdown - robot.takeoff > .15 and peak > .05 and not robot.jumping
+        assert abs(robot.data.qvel[1] - speed) < .05 and not np.any(robot.data.warning.number)
+        assert not speed or travel * np.sign(speed) > .28
+        print(f"Jump at {speed:+.2f} m/s ({rpm:+.1f} rpm): clearance {100*peak:.2f} cm, airborne travel {100*travel:+.1f} cm")
+
+    for target in ([0, .12, 0, 0], [0, 0, -.48, 0], [.75, -.12, .48, 0]):
+        robot.reset()
+        for _ in range(350):
+            robot.drive(idle)
+        robot.drive(target, jump=True)
+        assert not robot.jumping and "blocked" in robot.jump_feedback
+        for _ in range(600):
+            robot.drive(target)
+        robot.drive(idle, jump=True)
+        assert not robot.jumping and "blocked" in robot.jump_feedback
+        for _ in range(700):
+            robot.drive(idle)
+        assert robot.takeoff is None
+    print("Strafing, turning, mixed commands and residual motion blocked; no queued jumps")
 
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@ from run_mujoco_jump import CROUCH_START, JumpDemo
 
 
 # Forward (m/s), left (m/s), turn left (rad/s), nose up (rad).
-FULL_SCALE = np.array([0.75, 0.12, 0.48, np.deg2rad(8)])
+FULL_SCALE = np.array([1.50, 0.12, 0.48, np.deg2rad(8)])
 SLEW_RATE = np.array([1.0, 0.26, 1.1, 0.32])
 GAIT_PERIOD = 0.64
 
@@ -36,24 +36,25 @@ class RemoteRobot(JumpDemo):
         super().reset()
         self.command = np.zeros(4)
         self.gait = 0.0
-        self.jump_requested = False
         self.jumping = False
-        self.still_time = 0.0
+        self.jump_feedback = ""
+        self.feedback_until = 0.
         self.last_offsets = np.zeros((4, 3))
         self.heading_ref = None
 
     def drive(self, target, jump=False):
         d, m = self.data, self.model
         dt = m.opt.timestep
+        desired = np.clip(target, -FULL_SCALE, FULL_SCALE)
         if jump and not self.jumping:
-            self.jump_requested = True
+            self.request_jump(desired)
         if self.jumping:
-            super().step()
+            self.command[0] += np.clip(desired[0] - self.command[0], -SLEW_RATE[0]*dt, SLEW_RATE[0]*dt)
+            super().step(self.command[0] / self.radius)
             if self.touchdown is not None and self.phase == "Standing":
                 self.jumping = False
             return
 
-        desired = np.zeros(4) if self.jump_requested else np.clip(target, -FULL_SCALE, FULL_SCALE)
         self.command += np.clip(desired - self.command, -SLEW_RATE * dt, SLEW_RATE * dt)
         forward, left, yaw, pitch = self.command
         # Correct heading drift while alternating support. The wheels and legs
@@ -93,16 +94,24 @@ class RemoteRobot(JumpDemo):
         d.qfrc_applied[self.wheel_dofs] = limit_h55(.75 * (wheel_target-wheel_speed), wheel_speed)
         mujoco.mj_step(m, d)
         self.phase = "Drive" if np.any(self.command) else "Standing"
-        if self.jump_requested:
-            self.phase = "Settling"
-            supported = {m.geom_bodyid[b if a == self.ground else a] for c in d.contact
-                         for a, b in [c.geom] if c.efc_address >= 0 and self.ground in (a, b)}
-            ready = (np.linalg.norm(self.command) < .001 and np.linalg.norm(d.qvel[:6]) < .12
-                     and all(w in supported for w in self.wheel_bodies))
-            self.still_time = self.still_time + dt if ready else 0
-            if self.still_time >= .15:
-                self.start_cycle()
-                self.cycle_start -= CROUCH_START
-                self.jump_requested = False
-                self.jumping = True
-                self.still_time = 0
+
+    def request_jump(self, desired):
+        if self.jumping:
+            return
+        d = self.data
+        lateral_speed = (d.xmat[self.chassis].reshape(3, 3).T @ d.qvel[:3])[0]
+        supported = {self.model.geom_bodyid[b if a == self.ground else a] for c in d.contact
+                     for a, b in [c.geom] if c.efc_address >= 0 and self.ground in (a, b)}
+        if (np.any(desired[1:3]) or np.any(self.command[1:3])
+                or abs(lateral_speed) > .035 or abs(d.qvel[5]) > .09):
+            self.jump_feedback = "Jump blocked: moving sideways or turning"
+        elif abs(self.command[3]) > .018 or abs(desired[3]) > .018 or not all(w in supported for w in self.wheel_bodies):
+            self.jump_feedback = "Jump needs a level stance on four wheels"
+        else:
+            self.start_cycle()
+            self.cycle_start -= CROUCH_START
+            self.command[1:] = 0
+            self.last_offsets.fill(0)
+            self.jumping = True
+            self.jump_feedback = ""
+        self.feedback_until = d.time + 1.5

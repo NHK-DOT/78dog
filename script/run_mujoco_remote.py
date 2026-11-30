@@ -103,7 +103,7 @@ def run(window, robot):
                     robot.reset()
                     trace.count = 0
                 if "jump" in events and not robot.jumping:
-                    robot.jump_requested = True
+                    robot.request_jump(target)
                 if pending is not None and pending.done():
                     try:
                         paths = pending.result()
@@ -133,12 +133,16 @@ def run(window, robot):
                     mujoco.mjr_render(rect, scene, context)
                     rotation = data.xmat[robot.chassis].reshape(3, 3)
                     velocity = rotation.T @ data.qvel[:3]
-                    hud = (f"{robot.phase}   {data.time:.1f} s\n"
+                    hud = ("W/S forward/back   A/D strafe   Q/E or Left/Right turn\n"
+                           "Up/Down pitch   Space jump   P export   R reset   Esc exit\n"
+                           "Xbox: LS move   RS turn/pitch   A jump   Y export   Menu reset\n\n"
+                           f"{robot.phase}   {data.time:.1f} s\n"
                            f"Forward {velocity[1]:+.2f} m/s   Left {-velocity[0]:+.2f} m/s\n"
                            f"Yaw {np.rad2deg(data.qvel[5]):+.1f} deg/s   "
                            f"Pitch {np.rad2deg(np.arcsin(np.clip(rotation[2,1],-1,1))):+.1f} deg\n"
                            f"Target F/L {robot.command[0]:+.2f} / {robot.command[1]:+.2f} m/s\n"
-                           f"{'Gamepad connected' if keys.pad is not None else 'Keyboard'}\n{status}")
+                           f"{'Gamepad connected' if keys.pad is not None else 'Keyboard'}\n{status}\n"
+                           f"{robot.jump_feedback if data.time < robot.feedback_until else ''}")
                     mujoco.mjr_overlay(mujoco.mjtFont.mjFONT_NORMAL, mujoco.mjtGridPos.mjGRID_TOPLEFT,
                                        rect, hud, "", context)
                     glfw.swap_buffers(window)

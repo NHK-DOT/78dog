@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#202624">
+  <title>78dog · 在线遥控</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header>
+    <div class="identity"><i data-lucide="circuit-board"></i><strong>78dog</strong><span>仿真遥控台</span></div>
+    <div class="status"><span id="lamp"></span><b id="state" role="status">加载中</b><a href="https://github.com/NHK-DOT/78dog" title="GitHub 仓库" aria-label="GitHub 仓库"><i data-lucide="github"></i></a></div>
+  </header>
+  <main>
+    <section id="viewport" aria-label="MuJoCo 三维仿真">
+      <canvas id="scene" aria-label="78dog 机器人三维视图"></canvas>
+      <aside aria-label="操作键位">
+        <div class="guide-head"><i id="inputIcon" data-lucide="keyboard"></i><strong id="guideTitle">键盘操作</strong></div>
+        <dl id="guide"></dl>
+      </aside>
+      <button id="camera" class="tool" title="复位视角" aria-label="复位视角"><i data-lucide="focus"></i></button>
+      <div id="notice" role="status">正在加载模型…</div>
+      <div class="scene-meta"><span>MuJoCo 3.11</span><span id="clock">0.00 s</span></div>
+    </section>
+    <section class="metrics" aria-label="实时测量">
+      <div><span>前向速度</span><p><b id="forward">0.00</b> m/s</p></div>
+      <div><span>横移速度</span><p><b id="left">0.00</b> m/s</p></div>
+      <div><span>偏航速度</span><p><b id="yaw">0.0</b> °/s</p></div>
+      <div><span>俯仰角</span><p><b id="pitch">0.0</b> °</p></div>
+      <div><span>轮地接触</span><p><b id="contact">0</b> / 4</p></div>
+    </section>
+    <section class="console" aria-label="遥控面板">
+      <div class="group"><h2>移动</h2><div class="buttons" id="move"></div></div>
+      <div class="group"><h2>转向与俯仰</h2><div class="buttons" id="attitude"></div></div>
+      <div class="group"><h2>动作</h2><div class="buttons" id="actions"></div></div>
+    </section>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

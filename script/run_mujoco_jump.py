@@ -75,8 +75,9 @@ class JumpDemo(Demo):
         self.takeoff = None
         self.touchdown = None
         self.pushed_on_ground = False
+        self.unsupported_since = None
 
-    def step(self):
+    def step(self, wheel_target=0.0):
         model, data = self.model, self.data
         mujoco.mj_step1(model, data)
         self.support.clear()
@@ -95,8 +96,13 @@ class JumpDemo(Demo):
         if t >= PUSH_START and self.takeoff is None:
             if self.support:
                 self.pushed_on_ground = True
+                self.unsupported_since = None
             elif self.pushed_on_ground:
-                self.takeoff = t
+                if self.unsupported_since is None:
+                    self.unsupported_since = t
+                # A single missed contact during the push is common with rolling cylinders.
+                if t - self.unsupported_since >= 0.004 - 1e-10:
+                    self.takeoff = self.unsupported_since
         elif self.takeoff is not None and self.touchdown is None and self.support:
             self.touchdown = t
 
@@ -132,7 +138,7 @@ class JumpDemo(Demo):
         torque += kp * (q - data.qpos[self.leg_positions]) + kd * (v - data.qvel[self.leg_dofs])
         data.qfrc_applied[self.leg_dofs] = limit_im6014(torque, data.qvel[self.leg_dofs])
         wheel_speed = data.qvel[self.wheel_dofs]
-        data.qfrc_applied[self.wheel_dofs] = limit_h55(-0.7 * wheel_speed, wheel_speed)
+        data.qfrc_applied[self.wheel_dofs] = limit_h55(0.7 * (wheel_target - wheel_speed), wheel_speed)
         mujoco.mj_step2(model, data)
 
     def viewer_text(self):
