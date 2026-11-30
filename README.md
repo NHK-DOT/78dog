@@ -12,7 +12,7 @@
 
 ## 项目资料
 
-[CAD图纸](cad/最终狗定稿/) · [下载 URDF 和网格](artifacts/zip/四轮机器人_48V腿34.4Nm轮9Nm_网格修复_20261130_2345.zip?raw=1) · [物料清单（BOM）](docs/bom17000元/) · [功率报告](artifacts/pdf/功率报告_48V跳跃8.01cm与75度前行_含历史对照_20261201_0006.pdf) · [模型参数与重建](docs/MODEL.md) · [归档规则](AGENTS.md) · [历史版本](old/README.md)
+[CAD图纸](cad/最终狗定稿/) · [下载 URDF 和网格](artifacts/zip/四轮机器人_48V腿34.4Nm轮9Nm_网格修复_20261130_2345.zip?raw=1) · [物料清单（BOM）](docs/bom17000元/) · [功率报告](artifacts/pdf/功率报告_48V跳跃8.01cm与75度前行_含历史对照_20261201_0006.pdf) · [键盘与手柄遥控](docs/REMOTE.md) · [模型参数与重建](docs/MODEL.md) · [归档规则](AGENTS.md) · [历史版本](old/README.md)
 
 打开 CAD 装配文件 `狗定稿.STEP`。
 
@@ -21,7 +21,7 @@
 在仓库目录运行：
 
 ```bash
-uv run --with-requirements requirements.txt python script/run_mujoco_jump.py
+uv run --with-requirements requirements.txt python script/run_mujoco_remote.py
 ```
 
-按 `R` 重播。看滚动就把脚本换成 `script/run_mujoco_demo.py`。
+WASD 移动，左右方向键转向，上下方向键调俯仰，空格跳跃，P 导出曲线。自动演示可运行 `script/run_mujoco_jump.py` 或 `script/run_mujoco_demo.py`。
