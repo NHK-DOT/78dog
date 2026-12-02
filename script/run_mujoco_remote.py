@@ -151,16 +151,16 @@ def run(window, robot):
         context.free()
 
 
-def main():
+def main(robot_factory=RemoteRobot, title="78dog | Remote control"):
     if not glfw.init():
         raise RuntimeError("Could not initialize GLFW on the desktop display")
     try:
-        window = glfw.create_window(1050, 690, "78dog | Remote control", None, None)
+        window = glfw.create_window(1050, 690, title, None, None)
         if not window:
             raise RuntimeError("Could not open the MuJoCo window")
         glfw.make_context_current(window)
         glfw.swap_interval(1)
-        run(window, RemoteRobot())
+        run(window, robot_factory())
     finally:
         glfw.terminate()
 

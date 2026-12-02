@@ -38,7 +38,7 @@ def transform(origin):
     return result
 
 
-def prepare(directory):
+def prepare(directory, stance=STANCE, knee_limit=None):
     directory.mkdir(parents=True, exist_ok=True)
     robot = ET.parse(SOURCE)
     robot.getroot().set("name", "dog78")
@@ -78,9 +78,12 @@ def prepare(directory):
             joint.set("type", "continuous")
             for k in ("lower", "upper"):
                 joint.find("limit").attrib.pop(k)
+        elif knee_limit is not None and name.endswith("_knee"):
+            joint.find("limit").set("lower", str(-knee_limit))
+            joint.find("limit").set("upper", str(knee_limit))
         rotation = np.eye(4)
         axis = np.fromstring(joint.find("axis").get("xyz"), sep=" ")
-        rotation[:3, :3] = Rotation.from_rotvec(axis * STANCE[name]).as_matrix()
+        rotation[:3, :3] = Rotation.from_rotvec(axis * stance[name]).as_matrix()
         frames[name] = frames[parent.get("link")] @ transform(joint.find("origin")) @ rotation
     path = directory / "dog78.urdf"
     robot.write(path, encoding="utf-8", xml_declaration=True)

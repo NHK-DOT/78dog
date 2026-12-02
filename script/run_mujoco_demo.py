@@ -33,8 +33,11 @@ def roll_ramp(elapsed: float) -> float:
 
 
 class Demo:
+    def scene_spec(self):
+        return mujoco.MjSpec.from_file(str(SCENE))
+
     def __init__(self) -> None:
-        spec = mujoco.MjSpec.from_file(str(SCENE))
+        spec = self.scene_spec()
         # The CAD wheels stay visible. The demo uses a round collider at each measured tread band.
         for name, center_z in TREAD_CENTER_Z.items():
             (tread,) = (geom for geom in spec.body(name).geoms if geom.contype)

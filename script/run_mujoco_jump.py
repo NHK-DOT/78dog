@@ -77,17 +77,24 @@ class JumpDemo(Demo):
         self.pushed_on_ground = False
         self.unsupported_since = None
 
-    def step(self, wheel_target=0.0):
+    def wheel_support(self):
+        model = self.model
+        supported = set()
+        for contact in self.data.contact:
+            if contact.efc_address >= 0:
+                a, b = model.geom_bodyid[contact.geom]
+                wheel = b if a == 0 else a if b == 0 else -1
+                if wheel in self.wheel_bodies:
+                    supported.add(wheel)
+        return supported
+
+    def step(self, wheel_target=0.0, external_support=None):
         model, data = self.model, self.data
-        mujoco.mj_step1(model, data)
-        self.support.clear()
-        for contact in data.contact:
-            if contact.efc_address < 0 or self.ground not in contact.geom:
-                continue
-            a, b = contact.geom
-            body = model.geom_bodyid[b if a == self.ground else a]
-            if body in self.wheel_bodies:
-                self.support.add(body)
+        if external_support is None:
+            mujoco.mj_step1(model, data)
+            self.support = self.wheel_support()
+        else:
+            self.support = external_support
 
         if (self.repeat and data.time - self.cycle_start >= JUMP_SECONDS
                 and self.phase == "Standing" and len(self.support) == len(LEGS)):
@@ -139,7 +146,8 @@ class JumpDemo(Demo):
         data.qfrc_applied[self.leg_dofs] = limit_im6014(torque, data.qvel[self.leg_dofs])
         wheel_speed = data.qvel[self.wheel_dofs]
         data.qfrc_applied[self.wheel_dofs] = limit_h55(0.7 * (wheel_target - wheel_speed), wheel_speed)
-        mujoco.mj_step2(model, data)
+        if external_support is None:
+            mujoco.mj_step2(model, data)
 
     def viewer_text(self):
         return (

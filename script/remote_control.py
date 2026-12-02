@@ -42,15 +42,15 @@ class RemoteRobot(JumpDemo):
         self.last_offsets = np.zeros((4, 3))
         self.heading_ref = None
 
-    def drive(self, target, jump=False):
+    def drive(self, target, jump=False, external_support=None):
         d, m = self.data, self.model
         dt = m.opt.timestep
         desired = np.clip(target, -FULL_SCALE, FULL_SCALE)
         if jump and not self.jumping:
-            self.request_jump(desired)
+            self.request_jump(desired, external_support)
         if self.jumping:
             self.command[0] += np.clip(desired[0] - self.command[0], -SLEW_RATE[0]*dt, SLEW_RATE[0]*dt)
-            super().step(self.command[0] / self.radius)
+            super().step(self.command[0] / self.radius, external_support)
             if self.touchdown is not None and self.phase == "Standing":
                 self.jumping = False
             return
@@ -92,16 +92,17 @@ class RemoteRobot(JumpDemo):
         wheel_speed = d.qvel[self.wheel_dofs]
         wheel_target = (forward + yaw * self.feet[:, 0]) / self.radius
         d.qfrc_applied[self.wheel_dofs] = limit_h55(.75 * (wheel_target-wheel_speed), wheel_speed)
-        mujoco.mj_step(m, d)
+        if external_support is None:
+            mujoco.mj_step(m, d)
         self.phase = "Drive" if np.any(self.command) else "Standing"
 
-    def request_jump(self, desired):
+    def request_jump(self, desired, supported=None):
         if self.jumping:
             return
         d = self.data
         lateral_speed = (d.xmat[self.chassis].reshape(3, 3).T @ d.qvel[:3])[0]
-        supported = {self.model.geom_bodyid[b if a == self.ground else a] for c in d.contact
-                     for a, b in [c.geom] if c.efc_address >= 0 and self.ground in (a, b)}
+        if supported is None:
+            supported = self.wheel_support()
         if (np.any(desired[1:3]) or np.any(self.command[1:3])
                 or abs(lateral_speed) > .035 or abs(d.qvel[5]) > .09):
             self.jump_feedback = "Jump blocked: moving sideways or turning"

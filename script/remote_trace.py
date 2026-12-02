@@ -33,7 +33,7 @@ class DriveTrace:
         return np.concatenate((self.rows[end:], self.rows[:end]))
 
 
-def export_trace(rows, names, base=None):
+def export_trace(rows, names, base=None, label="遥控_48V_16关节仿真曲线"):
     from matplotlib.backends.backend_pdf import PdfPages
     from matplotlib.figure import Figure
 
@@ -43,7 +43,6 @@ def export_trace(rows, names, base=None):
     rpm = speed * (30 / np.pi)
     power = speed * torque
     stamp = datetime.now(ZoneInfo("Asia/Shanghai")).strftime("%Y%m%d_%H%M")
-    label = "遥控_48V_16关节仿真曲线"
     with TemporaryDirectory(dir=base, prefix=".publish-") as tmp:
         csv_file = Path(tmp) / "drive.csv"
         with csv_file.open("w", encoding="utf-8-sig", newline="") as f:
