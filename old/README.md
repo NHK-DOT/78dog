@@ -1,5 +1,7 @@
 # 归档记录
 
+20261203_1038 退役 20261203_1022 的浏览器观测台。旧入口 `script/rc_board_server.py`、`web/board/` 和窗口采集启动脚本保存在 Git 标签 `rc-observation-board-20261203_1022`。继任版本使用[原生 Qt 仪表盘和无头仿真](../docs/RC_PERCEPTION.md#原生桌面仪表盘)。
+
 20261203_1009 将 20261203_0950 的八固定视点[图](png/RC障碍场_双视角50mm_高程图_20261203_0950.png)和[数据](csv/RC障碍场_双视角50mm_地形高程_20261203_0950.csv)从 `artifacts/png/`、`artifacts/csv/` 归档，改用[机头前倾 30° 的运动采样](../docs/RC_PERCEPTION.md)。
 
 20261203_0947 退出现行的 78dog 平地 PPO 项目。20261201_2016 的[权重与评估包](zip/78dog平地滚动_48V_PPO80轮_前进0.802倒车0.792mps_20261201_2016.zip)从 `artifacts/zip/` 移至 `old/zip/`。原训练入口 `script/train_isaac_rolling.py` 和文档 `docs/ISAAC.md` 可在 Git 标签 `isaac-rolling-20261201-2016` 查看。20261201_2014 本机原始运行目录 `~/IsaacLab/logs/rsl_rl/78dog_flat/` 已打包、逐文件比对，归档于 `~/IsaacLab/logs/78dog平地_PPO80轮_原始日志归档_20261201_2014.tar.gz`。该训练项目终止，无继任策略。

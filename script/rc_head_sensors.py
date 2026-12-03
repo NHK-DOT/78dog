@@ -1,24 +1,41 @@
 """Head-mounted first-return sensor geometry for the live MuJoCo obstacle course."""
 
+import json
+import os
+from pathlib import Path
+
 import mujoco
 import numpy as np
 
 # Chassis native forward is +Y. Sensor transforms below use ROS forward-left-up.
 CHASSIS_TO_FLU = np.array([[0., -1., 0.], [1., 0., 0.], [0., 0., 1.]])
-OPTICAL_TO_FLU = np.array([[0., 0., 1.], [-1., 0., 0.], [0., -1., 0.]])
+
 def forward_tilt(degrees):
     angle = np.deg2rad(degrees)
     return np.array([[np.cos(angle), 0., np.sin(angle)], [0., 1., 0.], [-np.sin(angle), 0., np.cos(angle)]])
 
 
-MOUNTS = {
-    "lidar": (np.array([0.205, 0.0, 0.185]), forward_tilt(30)),
-    "camera": (np.array([0.245, 0.0, 0.125]), forward_tilt(15) @ OPTICAL_TO_FLU),
-}
+REFERENCE = Path(os.environ.get("RC_SENSOR_WS", Path.home() / "rc78_perception_ws")) / "vendor/mid360s-reference"
+K = json.loads((REFERENCE / "rc78-camera-factory.json").read_text())["depth_848x480"]
+DEPTH_SIZE = (848, 480)
+DEPTH_LIMITS = (0.3, 3.0)  # Existing near-field mapping gate, not hardware detection limits.
 COLORS = {"lidar": [0.0, 0.82, 1.0, 1.0], "camera": [1.0, 0.42, 0.05, 1.0]}
-HALF_FOV = np.tan(np.deg2rad([87, 58]) / 2)
-PIXELS = (100, 64)
 COLLISION_MASK = np.array([1, 1, 1, 0, 0, 0], np.uint8)
+
+
+def reference_mounts(lidar_origin):
+    calibration = json.loads((REFERENCE / "rc78-pair-calib.json").read_text())
+    lidar_from_depth = np.linalg.inv(calibration["result"]["T_depth_lidar_raw_alignment"])
+    # Orient the rig around the LiDAR's own vertical axis before tilting it forward.
+    optical = lidar_from_depth[:3, 2]
+    yaw = -np.arctan2(optical[1], optical[0])
+    align = np.array([[np.cos(yaw), -np.sin(yaw), 0], [np.sin(yaw), np.cos(yaw), 0], [0, 0, 1]])
+    axes = forward_tilt(30) @ align
+    return {"lidar": (lidar_origin, axes),
+            "camera": (lidar_origin + axes @ lidar_from_depth[:3, 3], axes @ lidar_from_depth[:3, :3])}
+
+
+MOUNTS = reference_mounts(np.array([0.205, 0., 0.185]))
 
 
 def lidar_directions(azimuth, elevation):
@@ -28,34 +45,35 @@ def lidar_directions(azimuth, elevation):
 
 class HeadSensors:
     def __init__(self):
-        i = np.arange(10000) + 0.5
-        self.azimuth = 2 * np.pi * np.mod(i * ((5 ** 0.5 - 1) / 2), 1)
-        sin_min, sin_max = np.sin(np.deg2rad([-10, 34]))
-        self.elevation = np.arcsin(sin_min + (sin_max - sin_min) * i / len(i))
-        u, v = np.meshgrid(*[((np.arange(n) + 0.5) * 2 / n - 1) * f for n, f in zip(PIXELS, HALF_FOV)])
-        self.pixels = np.column_stack((u.ravel(), v.ravel(), np.ones(u.size)))
-        self.pixels /= np.linalg.norm(self.pixels, axis=1, keepdims=True)
+        with np.load(REFERENCE / "mid360s_recorded_pattern.npz", allow_pickle=False) as pattern:
+            self.azimuth = pattern["azimuth_cdeg"]
+            self.zenith = pattern["zenith_cdeg"]
+            self.period = float(pattern["ray_period_s"])
+        self.ray_index = 0
         self.scan_number = 0
+        self.lidar_hits = []
 
-    def sample(self, robot, origin, rotation, sensor):
-        if sensor == "lidar":
-            rays = lidar_directions(self.azimuth + 2.399963 * self.scan_number, self.elevation)
-            self.scan_number += 1
-            limit = 16.0
-        else:
-            rays = self.pixels
-            limit = 3.0 / rays[:, 2].min()
-        ids = np.empty(len(rays), dtype=np.int32)
-        dist = np.empty(len(rays))
-        mujoco.mj_multiRay(robot.model, robot.data, origin, (rays @ rotation.T).ravel(), COLLISION_MASK,
-                           True, -1, ids, dist, None, len(rays), limit)
-        valid = (ids >= 0) & (robot.model.geom_bodyid[np.maximum(ids, 0)] == 0)
-        if sensor == "camera":
-            depth = dist * rays[:, 2]
-            valid &= (depth >= 0.3) & (depth <= 3.0)
-        else:
-            valid &= (dist >= 0.1) & (dist <= limit)
-        return (rays[valid] * dist[valid, None]).astype(np.float32)
+    def trace_step(self, robot):
+        count = round(robot.model.opt.timestep / self.period)
+        indices = np.arange(self.ray_index, self.ray_index + count) % len(self.azimuth)
+        self.ray_index = (self.ray_index + count) % len(self.azimuth)
+        rays = lidar_directions(np.deg2rad(self.azimuth[indices] * .01),
+                                np.deg2rad(90. - self.zenith[indices] * .01))
+        # mj_step exposes geometry from the start of the physics interval.
+        _, _, poses = sensor_poses(robot)
+        origin, axes = poses["lidar"]
+        world = rays @ axes.T
+        ids = np.empty(count, dtype=np.int32)
+        dist = np.empty(count)
+        mujoco.mj_multiRay(robot.model, robot.data, origin, world.ravel(), COLLISION_MASK,
+                           True, -1, ids, dist, None, count, 100.)
+        valid = (ids >= 0) & (robot.model.geom_bodyid[np.maximum(ids, 0)] == 0) & (dist >= .1) & (dist <= 100.)
+        self.lidar_hits.append(origin + world[valid] * dist[valid, None])
+
+    def finish_lidar(self, origin, axes):
+        points = (np.concatenate(self.lidar_hits) - origin) @ axes
+        self.lidar_hits.clear()
+        return points.astype(np.float32)
 
 
 def sensor_poses(robot):
@@ -66,33 +84,17 @@ def sensor_poses(robot):
     return base, rotation, poses
 
 
-def draw_sensors(scene, poses):
-    scene.ngeom = 0
-
-    def line(start, end, color):
-        geom = scene.geoms[scene.ngeom]
-        mujoco.mjv_initGeom(geom, mujoco.mjtGeom.mjGEOM_CAPSULE, np.zeros(3), start, np.eye(3).ravel(), color)
-        mujoco.mjv_connector(geom, mujoco.mjtGeom.mjGEOM_CAPSULE, 0.003, start, end)
-        scene.ngeom += 1
-
-    for name, (pos, rot) in poses.items():
-        color = COLORS[name]
-        kind, size = ((mujoco.mjtGeom.mjGEOM_CYLINDER, [0.032, 0.025, 0]) if name == "lidar"
-                      else (mujoco.mjtGeom.mjGEOM_BOX, [0.044, 0.014, 0.012]))
-        mujoco.mjv_initGeom(scene.geoms[scene.ngeom], kind, size, pos, rot.ravel(), color)
-        scene.ngeom += 1
-        if name == "camera":
-            corners = np.array([[x * HALF_FOV[0], y * HALF_FOV[1], 1]
-                                for x, y in [(-1, -1), (1, -1), (1, 1), (-1, 1)]])
-            edge = pos + 0.8 * corners @ rot.T
-            for a, b in zip(edge, np.roll(edge, -1, axis=0)):
-                line(pos, a, color)
-                line(a, b, color)
-        else:
-            az = np.linspace(0, 2 * np.pi, 33)
-            for el in np.deg2rad([-10, 34]):
-                rim = pos + 0.62 * lidar_directions(az, np.full_like(az, el)) @ rot.T
-                for a, b in zip(rim[:-1], rim[1:]):
-                    line(a, b, color)
-                for end in rim[:-1:8]:
-                    line(pos, end, color)
+def fov_segments(sensor):
+    """Line pairs in the frame used to generate the sensor's rays."""
+    origin = np.zeros(3)
+    if sensor == "camera":
+        corners = 0.8 * np.array([[(u - K["cx"]) / K["fx"], (v - K["cy"]) / K["fy"], 1]
+                                 for u, v in [(-.5, -.5), (847.5, -.5), (847.5, 479.5), (-.5, 479.5)]])
+        return [(origin, end) for end in corners] + list(zip(corners, np.roll(corners, -1, axis=0)))
+    az = np.linspace(0, 2 * np.pi, 33)
+    lines = []
+    for el in np.deg2rad([-7, 52]):
+        rim = 0.62 * lidar_directions(az, np.full_like(az, el))
+        lines.extend(zip(rim[:-1], rim[1:]))
+        lines.extend((origin, end) for end in rim[:-1:8])
+    return lines

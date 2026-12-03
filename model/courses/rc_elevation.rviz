@@ -23,9 +23,9 @@ Visualization Manager:
       Use rainbow: true
       Autocompute Intensity Bounds: false
       Min Intensity: 0
-      Max Intensity: 0.36
+      Max Intensity: 0.60
     - Class: rviz_default_plugins/PointCloud2
-      Name: MID-360L live
+      Name: MID-360S
       Enabled: true
       Topic: {Value: /rc/demo/lidar, Reliability Policy: Best Effort, Durability Policy: Volatile, Depth: 1}
       Style: Points
@@ -34,7 +34,7 @@ Visualization Manager:
       Color Transformer: FlatColor
       Color: 30; 200; 240
     - Class: rviz_default_plugins/PointCloud2
-      Name: D435i live
+      Name: D435i
       Enabled: true
       Topic: {Value: /rc/demo/camera, Reliability Policy: Best Effort, Durability Policy: Volatile, Depth: 1}
       Style: Points
@@ -47,6 +47,14 @@ Visualization Manager:
       Enabled: true
       Topic: {Value: /rc/path, Reliability Policy: Reliable, Durability Policy: Transient Local, Depth: 1}
       Color: 255; 255; 255
+    - Class: rviz_default_plugins/Marker
+      Name: Robot
+      Enabled: true
+      Topic: {Value: /rc/robot_lines, Reliability Policy: Best Effort, Durability Policy: Volatile, Depth: 1}
+    - Class: rviz_default_plugins/MarkerArray
+      Name: FOV
+      Enabled: true
+      Topic: {Value: /rc/scene_reference, Reliability Policy: Reliable, Durability Policy: Transient Local, Depth: 1}
     - Class: rviz_default_plugins/Grid
       Name: Meter Grid
       Enabled: true
@@ -57,10 +65,10 @@ Visualization Manager:
   Views:
     Current:
       Class: rviz_default_plugins/Orbit
-      Distance: 8
+      Distance: 4
       Pitch: 0.85
       Yaw: 0.55
-      Focal Point: {X: -4.5, Y: -1.0, Z: 0.1}
+      Focal Point: {X: -5.85, Y: -1.0, Z: 0.2}
 Window Geometry:
   Width: 1280
   Height: 780

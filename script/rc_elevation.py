@@ -5,6 +5,7 @@ from functools import partial
 
 import numpy as np
 import rclpy
+from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
 from rclpy.time import Time
@@ -85,4 +86,11 @@ class Elevation(Node):
 
 if __name__ == "__main__":
     rclpy.init()
-    rclpy.spin(Elevation())
+    node = Elevation()
+    try:
+        rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()

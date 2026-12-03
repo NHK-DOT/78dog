@@ -36,7 +36,7 @@ class Demo:
     def scene_spec(self):
         return mujoco.MjSpec.from_file(str(SCENE))
 
-    def __init__(self) -> None:
+    def build_model(self):
         spec = self.scene_spec()
         # The CAD wheels stay visible. The demo uses a round collider at each measured tread band.
         for name, center_z in TREAD_CENTER_Z.items():
@@ -46,7 +46,10 @@ class Demo:
             tread.pos = [0.0, 0.0, center_z]
             tread.quat = [1.0, 0.0, 0.0, 0.0]
             tread.size = [0.0704, 0.0085, 0.0]
-        self.model = spec.compile()
+        return spec.compile()
+
+    def __init__(self) -> None:
+        self.model = self.build_model()
         self.data = mujoco.MjData(self.model)
         self.chassis = self.model.body("机身").id
 

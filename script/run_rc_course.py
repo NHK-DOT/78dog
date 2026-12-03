@@ -37,10 +37,19 @@ class CourseRobot(RemoteRobot):
             mesh.set("file", str(SCENE.parent / mesh.get("file")))
             field.find("asset").append(mesh)
         field.find("worldbody").extend(robot.findall("worldbody/body"))
-        return mujoco.MjSpec.from_string(ET.tostring(field, encoding="unicode"))
+        spec = mujoco.MjSpec.from_string(ET.tostring(field, encoding="unicode"))
+        spec.compiler.usethread = self.parallel_meshes
+        return spec
 
-    def __init__(self, route="slalom", course_path=COURSE):
+    def build_model(self):
+        if self.compiled_model is not None:
+            return self.compiled_model
+        return super().build_model()
+
+    def __init__(self, route="slalom", course_path=COURSE, *, parallel_meshes=True, compiled_model=None):
+        self.compiled_model = compiled_model
         self.course_path = course_path
+        self.parallel_meshes = parallel_meshes
         super().__init__()
         self.home_qpos[:2], self.home_qpos[3:7] = start_pose(route)
         self.reset()
