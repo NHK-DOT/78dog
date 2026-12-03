@@ -1,5 +1,7 @@
 # 归档记录
 
+20261203_1009 将 20261203_0950 的八固定视点[图](png/RC障碍场_双视角50mm_高程图_20261203_0950.png)和[数据](csv/RC障碍场_双视角50mm_地形高程_20261203_0950.csv)从 `artifacts/png/`、`artifacts/csv/` 归档，改用[机头前倾 30° 的运动采样](../docs/RC_PERCEPTION.md)。
+
 20261203_0947 退出现行的 78dog 平地 PPO 项目。20261201_2016 的[权重与评估包](zip/78dog平地滚动_48V_PPO80轮_前进0.802倒车0.792mps_20261201_2016.zip)从 `artifacts/zip/` 移至 `old/zip/`。原训练入口 `script/train_isaac_rolling.py` 和文档 `docs/ISAAC.md` 可在 Git 标签 `isaac-rolling-20261201-2016` 查看。20261201_2014 本机原始运行目录 `~/IsaacLab/logs/rsl_rl/78dog_flat/` 已打包、逐文件比对，归档于 `~/IsaacLab/logs/78dog平地_PPO80轮_原始日志归档_20261201_2014.tar.gz`。该训练项目终止，无继任策略。
 
 20261203_0947 归档 20261203_0414 的[原始障碍场 XML](xml/RC2027障碍场_原始布局_坡道回放_20261203_0414.xml)，供原赛场位姿回放对齐。继任文件沿用 `model/courses/Robocon2027.xml`，按规则 V2.0 修订几何与位置。[新版八障坐标](../docs/RC.md#八障坐标)
