@@ -2,6 +2,7 @@
 
 from collections import deque
 import faulthandler
+import json
 import signal
 import time
 
@@ -14,13 +15,14 @@ from geometry_msgs.msg import PoseStamped, TransformStamped
 from nav_msgs.msg import Path
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, qos_profile_sensor_data
-from sensor_msgs.msg import PointCloud2
+from sensor_msgs.msg import JointState, PointCloud2
 from sensor_msgs_py.point_cloud2 import create_cloud_xyz32
-from std_msgs.msg import Header
+from std_msgs.msg import Header, String
 from tf2_ros import StaticTransformBroadcaster, TransformBroadcaster
 
 from rc_head_sensors import HeadSensors, MOUNTS, draw_sensors, sensor_poses
 from run_rc_course import CourseRobot, Route, motion, start_pose
+from plot_jump_trace import JOINTS, LEGS
 
 
 def transform(parent, child, position, rotation, stamp):
@@ -46,6 +48,8 @@ class SensorsNode(Node):
         self.path_pub = self.create_publisher(Path, "/rc/path", QoSProfile(depth=1,
                                                 durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.path = deque(maxlen=600)
+        self.joints_pub = self.create_publisher(JointState, "/rc/joint_states", qos_profile_sensor_data)
+        self.status_pub = self.create_publisher(String, "/rc/run_status", qos_profile_sensor_data)
 
     def scan(self, robot, base, axes, poses):
         stamp = self.get_clock().now().to_msg()
@@ -72,6 +76,10 @@ def main():
     node = SensorsNode()
     robot = CourseRobot("ramp")
     data = robot.data
+    names = [leg + part + "_joint" for leg in LEGS for part in JOINTS]
+    joints = [robot.model.joint(name) for name in names]
+    dofs = [joint.dofadr[0] for joint in joints]
+    addresses = [joint.qposadr[0] for joint in joints]
     route = Route("ramp")
     start_y = start_pose("ramp")[0][1]
     returning = False
@@ -91,7 +99,7 @@ def main():
                     paused = not paused
             if not paused:
                 with viewer.lock():
-                    for _ in range(10):
+                    for step in range(10):
                         if not returning:
                             target = motion(robot, route)
                             if route.arrival is not None and data.time - route.arrival > 1.5:
@@ -109,11 +117,22 @@ def main():
                                     returning, bottom_time = False, None
                                     route = Route("ramp")
                                     route.deadline += data.time
+                        if step == 9 and tick % 5 == 0:
+                            pre_speed = data.qvel[dofs].copy()
                         robot.drive(target)
                     mujoco.mj_forward(robot.model, data)
                     base, axes, poses = sensor_poses(robot)
                     if tick % 5 == 0:
                         counts = node.scan(robot, base, axes, poses)
+                        node.joints_pub.publish(JointState(
+                            header=Header(stamp=node.get_clock().now().to_msg(), frame_id="base_link"),
+                            name=names, position=data.qpos[addresses].tolist(), velocity=pre_speed.tolist(),
+                            effort=(data.qfrc_applied[dofs] + data.qfrc_actuator[dofs]).tolist()))
+                        node.status_pub.publish(String(data=json.dumps({
+                            "sim_time": data.time, "phase": "下坡" if returning else ("平台停车" if route.arrival else "上坡"),
+                            "pitch": float(np.rad2deg(np.arcsin(np.clip(axes[2, 0], -1, 1)))),
+                            "x": float(base[0]), "y": float(base[1]), "lidar": counts["lidar"], "camera": counts["camera"]
+                        })))
                     draw_sensors(viewer.user_scn, poses)
                     viewer.cam.lookat[:] = base + [0, 0, 0.03]
                 tick += 1

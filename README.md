@@ -20,6 +20,8 @@
 
 [MuJoCo 坡道回放和轨迹 CSV](docs/RC.md#坡道轨迹回放)可查看成功登坡全过程与 Isaac 失稳坐标。
 
+[启动实时观测仪表盘](docs/RC_PERCEPTION.md#浏览器仪表盘)可同屏查看 MuJoCo、RViz、分传感器回波密度和 16 轴电机遥测。
+
 ## 跑起来
 
 在仓库目录运行：

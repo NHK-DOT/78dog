@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#151a1a">
+  <title>78DOG · 障碍场观测台</title>
+  <link rel="stylesheet" href="/board.css">
+  <script defer src="/lucide.js"></script>
+  <script defer src="/board.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="mast-inner">
+      <div class="brand"><span class="brand-mark"><i data-lucide="scan-line"></i></span>78DOG</div>
+      <nav aria-label="仪表盘导航">
+        <a href="#overview"><i data-lucide="layout-dashboard"></i>观测总览</a>
+        <a href="#terrain"><i data-lucide="layers-3"></i>地形建图</a>
+        <a href="#motors"><i data-lucide="activity"></i>电机遥测</a>
+      </nav>
+      <div class="link-state"><span class="light" id="header-light"></span><span id="header-status">连接中</span></div>
+    </div>
+  </header>
+  <main id="overview">
+    <section class="heading">
+      <div><div class="breadcrumb">ROBOCON 2027 <span>/</span> 足式机器人障碍赛</div><h1>障碍场观测台</h1></div>
+      <div class="route"><i data-lucide="route"></i><span>当前工况</span><strong>坡道往返</strong></div>
+    </section>
+    <section class="metrics" aria-label="运行指标">
+      <div><label><i data-lucide="timer"></i>仿真时间</label><strong id="elapsed">--:--</strong><small>min : s</small></div>
+      <div><label><i data-lucide="move-up-right"></i>机身俯仰</label><strong id="pitch">—</strong><small>°</small></div>
+      <div><label><i data-lucide="scan"></i>MID-360L 回波</label><strong id="lidar">—</strong><small>/ 10,000</small></div>
+      <div><label><i data-lucide="camera"></i>D435i 回波</label><strong id="camera">—</strong><small>/ 6,400</small></div>
+      <div><label><i data-lucide="grid-2x2"></i>全场覆盖率</label><strong id="coverage">—</strong><small>%</small></div>
+    </section>
+    <div class="view-row">
+      <section class="view" id="mujoco-panel">
+        <div class="panel-head"><h2><i data-lucide="box"></i>MuJoCo <span>动力学视图</span></h2><button class="icon expand" title="放大 MuJoCo 视图" aria-label="放大 MuJoCo 视图"><i data-lucide="maximize-2"></i></button></div>
+        <div class="video"><img id="mujoco-frame" alt="MuJoCo 实时机器人、坡道及机头视场"><div class="missing">等待 MuJoCo 窗口</div></div>
+        <div class="view-foot"><span class="tag-line"><b class="dot blue"></b>MID-360L · 前倾 30°</span><span class="tag-line"><b class="dot orange"></b>D435i · 下俯 15°</span><em id="phase">—</em></div>
+      </section>
+      <section class="view" id="rviz-panel">
+        <div class="panel-head"><h2><i data-lucide="orbit"></i>RViz <span>点云视图</span></h2><button class="icon expand" title="放大 RViz 视图" aria-label="放大 RViz 视图"><i data-lucide="maximize-2"></i></button></div>
+        <div class="video"><img id="rviz-frame" alt="RViz 实时激光、深度点云和机身轨迹"><div class="missing">等待 RViz 窗口</div></div>
+        <div class="view-foot"><span class="tag-line"><b class="dot blue"></b>激光</span><span class="tag-line"><b class="dot orange"></b>深度</span><span class="tag-line"><b class="dot track"></b>机身轨迹</span><em>map</em></div>
+      </section>
+    </div>
+    <div class="analysis-row">
+      <section class="inspect" id="terrain">
+        <div class="panel-head"><h2><i data-lucide="layers-3"></i>地形建图</h2><div class="tools"><span id="map-state" class="stamp">等待数据</span><button class="icon" id="download" disabled title="下载当前网格 CSV" aria-label="下载当前网格 CSV"><i data-lucide="download"></i></button></div></div>
+        <div class="control-line"><div class="seg" id="map-modes" aria-label="地图显示模式">
+          <button data-mode="height" aria-pressed="true">高程</button><button data-mode="lidar" aria-pressed="false">激光密度</button><button data-mode="camera" aria-pressed="false">深度密度</button>
+        </div><span class="stamp">5 cm / 格</span></div>
+        <div class="map-wrap"><canvas id="map-canvas" width="560" height="240" aria-label="全场观测网格图"></canvas></div>
+        <div class="map-key"><span id="legend-left">0 m</span><b id="gradient"></b><span id="legend-right">0.36 m</span><span class="unknown"><b></b>未观测</span></div>
+        <div id="probe">—</div>
+        <div class="map-numbers"><div><label>已观测网格</label><strong id="cells">—</strong></div><div><label>仅 1–2 次命中</label><strong id="sparse">—</strong></div><div><label>场地尺寸</label><strong>14 × 6 <small>m</small></strong></div></div>
+      </section>
+      <section class="inspect" id="motors">
+        <div class="panel-head"><h2><i data-lucide="activity"></i>电机遥测</h2><span class="stamp" id="motor-state">等待数据</span></div>
+        <div class="control-line"><div class="seg" id="legs" aria-label="选择机器人腿部">
+          <button data-leg="0" aria-pressed="true">左前</button><button data-leg="1" aria-pressed="false">右前</button>
+          <button data-leg="2" aria-pressed="false">左后</button><button data-leg="3" aria-pressed="false">右后</button>
+        </div><span class="stamp">48 V</span></div>
+        <table class="joints"><thead><tr><th>关节</th><th>施加力矩 <small>N·m</small></th><th>输出轴转速 <small>rpm</small></th></tr></thead><tbody id="joint-rows"></tbody></table>
+        <div class="curve-head"><strong id="curve-title">左前轮毂</strong><span><b class="dot teal"></b>力矩</span><span><b class="dot orange"></b>转速</span><small>最近 20 s</small></div>
+        <canvas id="curve" width="640" height="105" aria-label="选择关节的力矩和转速曲线，左右坐标独立"></canvas>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
