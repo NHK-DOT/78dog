@@ -1,0 +1,43 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+Visualization Manager:
+  Global Options:
+    Fixed Frame: map
+    Background Color: 29; 34; 41
+    Frame Rate: 20
+  Displays:
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Elevation (m)
+      Enabled: true
+      Topic:
+        Value: /rc/elevation
+        Reliability Policy: Reliable
+        Durability Policy: Transient Local
+        Depth: 1
+      Style: Flat Squares
+      Size (m): 0.05
+      Position Transformer: XYZ
+      Color Transformer: Intensity
+      Channel Name: z
+      Use rainbow: true
+      Autocompute Intensity Bounds: false
+      Min Intensity: 0
+      Max Intensity: 0.36
+    - Class: rviz_default_plugins/Grid
+      Name: Meter Grid
+      Enabled: true
+      Cell Size: 1
+      Plane Cell Count: 16
+      Color: 100; 110; 125
+      Offset: {X: 0, Y: 0, Z: -0.03}
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 16
+      Pitch: 1.14
+      Yaw: 4.71
+      Focal Point: {X: 0, Y: 0, Z: 0}
+Window Geometry:
+  Width: 1280
+  Height: 780

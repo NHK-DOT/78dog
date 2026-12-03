@@ -11,9 +11,10 @@ import mujoco
 import mujoco.viewer
 import numpy as np
 
-from run_rc_course import COURSE, CourseRobot
+from run_rc_course import CourseRobot
 
 CSV_DIR = Path(__file__).resolve().parents[1] / "artifacts" / "csv"
+RECORDED_COURSE = CSV_DIR.parents[1] / "old/xml/RC2027障碍场_原始布局_坡道回放_20261203_0414.xml"
 INCIDENT = CSV_DIR / "78dog坡道_Isaac失稳4.08秒_机身平面坐标_20261203_0429.csv"
 TRAJECTORY = CSV_DIR / "78dog坡道_MuJoCo50Hz_成功上坡位姿回放_20261203_0836.csv"
 
@@ -38,11 +39,11 @@ def main():
     args = parser.parse_args()
     event_time, x, y = np.loadtxt(INCIDENT, delimiter=",", skiprows=1)
     if args.incident_only:
-        model = mujoco.MjModel.from_xml_path(str(COURSE))
+        model = mujoco.MjModel.from_xml_path(str(RECORDED_COURSE))
         data = mujoco.MjData(model)
         frames = None
     else:
-        robot = CourseRobot("ramp")
+        robot = CourseRobot("ramp", course_path=RECORDED_COURSE)
         model, data = robot.model, robot.data
         frames = load_trajectory(model)
     mujoco.mj_forward(model, data)

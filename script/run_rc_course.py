@@ -16,18 +16,18 @@ COURSE = SCENE.parent / "courses/Robocon2027.xml"
 # Approach the slalom from the centre, then travel along the north side of its first leg.
 WAYPOINTS = np.array([(2.25, -0.25), (2.82, -1.34), (4.35, -1.34), (5.25, -1.34)])
 START_QUAT = np.array([math.sqrt(0.5), 0.0, 0.0, -math.sqrt(0.5)])
-RAMP_WAYPOINTS = np.array([(-6.2, -0.46), (-6.2, -1.32), (-6.2, -1.99)])
+RAMP_WAYPOINTS = np.array([(-5.98, -0.43), (-5.98, -1.29), (-5.98, -1.96)])
 
 
 def start_pose(route):
     if route == "ramp":
-        return (-6.2, 0.0), (0.0, 0.0, 0.0, 1.0)
+        return (-5.98, 0.03), (0.0, 0.0, 0.0, 1.0)
     return (0.0, 0.0), tuple(START_QUAT)
 
 
 class CourseRobot(RemoteRobot):
     def scene_spec(self):
-        field = ET.parse(COURSE).getroot()
+        field = ET.parse(self.course_path).getroot()
         robot = ET.parse(SCENE).getroot()
         # Use the robot model's physics settings; the field contributes static geometry.
         field.remove(field.find("option"))
@@ -39,7 +39,8 @@ class CourseRobot(RemoteRobot):
         field.find("worldbody").extend(robot.findall("worldbody/body"))
         return mujoco.MjSpec.from_string(ET.tostring(field, encoding="unicode"))
 
-    def __init__(self, route="slalom"):
+    def __init__(self, route="slalom", course_path=COURSE):
+        self.course_path = course_path
         super().__init__()
         self.home_qpos[:2], self.home_qpos[3:7] = start_pose(route)
         self.reset()
