@@ -65,6 +65,8 @@ Visualization Manager:
       Plane Cell Count: 16
       Color: 100; 110; 125
       Offset: {X: 0, Y: 0, Z: -0.03}
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
   Views:
     Current:
       Class: rviz_default_plugins/Orbit

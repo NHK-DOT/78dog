@@ -5,6 +5,8 @@ import time
 
 import mujoco
 import numpy as np
+from geometry_msgs.msg import Vector3
+from rclpy.qos import DurabilityPolicy, QoSProfile
 from sensor_msgs.msg import Image
 from std_msgs.msg import Header
 
@@ -49,9 +51,13 @@ class VideoStream:
         self.node = node
         self.robot = robot
         self.ready = Condition()
-        self.latest = None
+        self.latest = robot.data.qpos.copy()
+        self.orbit = (25., -20., 2.75)
+        self.dirty = True
         self.closed = False
         self.error = None
+        node.create_subscription(Vector3, "/rc/mujoco/orbit", self.set_orbit,
+                                 QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.thread = Thread(target=self.render, name="MuJoCo RGB")
         self.thread.start()
 
@@ -62,6 +68,16 @@ class VideoStream:
             return
         with self.ready:
             self.latest = qpos.copy()
+            self.dirty = True
+            self.ready.notify()
+
+    def set_orbit(self, msg):
+        # The desktop sends absolute MuJoCo azimuth/elevation (degrees) and radius (m).
+        if not np.isfinite((msg.x, msg.y, msg.z)).all() or msg.z <= 0:
+            return
+        with self.ready:
+            self.orbit = (msg.x % 360, np.clip(msg.y, -89., 89.), np.clip(msg.z, .3, 30.))
+            self.dirty = True
             self.ready.notify()
 
     def render(self):
@@ -73,11 +89,12 @@ class VideoStream:
             try:
                 while True:
                     with self.ready:
-                        self.ready.wait_for(lambda: self.closed or self.latest is not None)
+                        self.ready.wait_for(lambda: self.closed or self.dirty)
                         if self.closed:
                             return
                         data.qpos[:] = self.latest
-                        self.latest = None
+                        observer.camera.azimuth, observer.camera.elevation, observer.camera.distance = self.orbit
+                        self.dirty = False
                     start = time.monotonic()
                     mujoco.mj_kinematics(model, data)
                     mujoco.mj_comPos(model, data)

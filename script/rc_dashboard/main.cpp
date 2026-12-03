@@ -73,14 +73,14 @@ int main(int argc, char **argv) {
     pause->setToolTip("暂停或继续坡道仿真（空格）");
     auto header = new QHBoxLayout;
     header->addWidget(status, 1); header->addWidget(pause);
-    layout->addLayout(header, 0, 0, 1, 12);
+    layout->addLayout(header, 0, 0, 1, 15);
 
     auto video = new RenderView(feeds);
     auto videoBar = toolbar("MuJoCo · 实时渲染");
     auto videoRate = new QLabel("等待图像");
     videoBar->addWidget(videoRate);
-    layout->addLayout(videoBar, 1, 0, 1, 4);
-    layout->addWidget(video, 2, 0, 1, 4);
+    layout->addLayout(videoBar, 1, 0, 1, 5);
+    layout->addWidget(video, 2, 0, 1, 5);
 
     RvizView scene;
     auto sceneBar = toolbar("RViz · 参考支架");
@@ -90,8 +90,8 @@ int main(int argc, char **argv) {
     QObject::connect(lidar, &QCheckBox::toggled, [&](bool b) { scene.enable("MID-360S", b); });
     QObject::connect(camera, &QCheckBox::toggled, [&](bool b) { scene.enable("D435i", b); });
     QObject::connect(fov, &QCheckBox::toggled, [&](bool b) { scene.enable("FOV", b); });
-    layout->addLayout(sceneBar, 1, 8, 1, 4);
-    layout->addWidget(scene.panel, 2, 8, 1, 4);
+    layout->addLayout(sceneBar, 1, 10, 1, 5);
+    layout->addWidget(scene.panel, 2, 10, 1, 5);
 
     auto map = new MapView(feeds);
     auto mapBar = toolbar("地形图 · 5 cm");
@@ -126,33 +126,38 @@ int main(int argc, char **argv) {
     });
     QObject::connect(modes, qOverload<int>(&QComboBox::currentIndexChanged),
                      [&](int mode) { map->mode = mode; map->update(); });
-    layout->addLayout(mapBar, 1, 4, 1, 4);
-    layout->addWidget(map, 2, 4, 1, 4);
+    layout->addLayout(mapBar, 1, 5, 1, 5);
+    layout->addWidget(map, 2, 5, 1, 5);
 
     auto trendBar = toolbar("关节输出 · 最近 20 s");
     const QStringList legs{"左前","右前","左后","右后"}, parts{"髋","大腿","小腿","轮"};
     const std::array<QColor, 4> colors{"#53d5e2","#ffac61","#c899ed","#a8d97c"};
     std::array<TrendView *, 4> trends;
     for (int i = 0; i < 4; ++i) {
-        trends[i] = new TrendView(feeds);
-        trends[i]->part = i;
+        trends[i] = new TrendView(feeds, i);
         layout->addWidget(heading(parts[i]), 4, i*3, 1, 3);
         layout->addWidget(trends[i], 5, i*3, 1, 3);
     }
+    auto total = new TrendView(feeds, TrendView::WholeRobot);
+    auto totalBar = toolbar("整机净机械功率");
+    auto totalValue = new QLabel("— W");
+    totalBar->addWidget(totalValue);
+    layout->addLayout(totalBar, 4, 12, 1, 3);
+    layout->addWidget(total, 5, 12, 1, 3);
     for (int leg = 0; leg < 4; ++leg) {
         auto box = toggle(trendBar, legs[leg], colors[leg]);
         QObject::connect(box, &QCheckBox::toggled, [&, leg](bool enabled) {
             for (auto trend : trends) { trend->visible[leg] = enabled; trend->update(); }
         });
     }
-    layout->addLayout(trendBar, 3, 0, 1, 12);
+    layout->addLayout(trendBar, 3, 0, 1, 15);
     auto mapStats = new QLabel("等待建图");
-    layout->addWidget(mapStats, 6, 0, 1, 12);
+    layout->addWidget(mapStats, 6, 0, 1, 15);
     auto resources = new QLabel;
-    layout->addWidget(resources, 7, 0, 1, 12);
+    layout->addWidget(resources, 7, 0, 1, 15);
     Resources usage;
     QElapsedTimer sampled;
-    for (int i = 0; i < 12; ++i) layout->setColumnStretch(i, 1);
+    for (int i = 0; i < 15; ++i) layout->setColumnStretch(i, 1);
     layout->setRowStretch(2, 6); layout->setRowStretch(5, 4);
 
     bool paused = false, waiting = false;
@@ -215,6 +220,8 @@ int main(int argc, char **argv) {
         if (!feeds.history.empty() && feeds.history.back().time != lastMotorTime) {
             const auto &s = feeds.history.back();
             lastMotorTime = s.time;
+            totalValue->setText(QString("%1 W").arg(s.totalPower, 0, 'f', 1));
+            total->update();
             for (auto trend : trends) trend->update();
         }
         if (feeds.renderRevision != lastFrame) { video->update(); lastFrame = feeds.renderRevision; ++countedFrames; }

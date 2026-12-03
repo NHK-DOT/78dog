@@ -27,7 +27,8 @@ struct Cell {
 };
 struct Sample {
     double time;
-    std::array<double, 16> torque, rpm;
+    std::array<double, 16> torque, power;
+    double totalPower = 0;
 };
 
 struct Feeds {

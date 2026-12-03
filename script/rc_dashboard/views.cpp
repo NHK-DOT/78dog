@@ -100,20 +100,25 @@ void TrendView::paintEvent(QPaintEvent *) {
     }
     double end = feeds.history.back().time;
     const std::array<QColor, 4> colors{"#53d5e2","#ffac61","#c899ed","#a8d97c"};
-    for (int axis = 0; axis < 2; ++axis) {
+    const bool total = part == WholeRobot;
+    const int plots = total ? 1 : 2;
+    const int lines = total ? 1 : 4;
+    for (int axis = 0; axis < plots; ++axis) {
         auto value = [&](const Sample &s, int leg) {
+            if (total) return s.totalPower;
             int joint = 4 * leg + part;
-            return axis == 0 ? s.torque[joint] : s.rpm[joint];
+            return axis == 0 ? s.torque[joint] : s.power[joint];
         };
         double limit = 1.;
-        for (const auto &s : feeds.history) for (int leg = 0; leg < 4; ++leg)
-            if (visible[leg]) limit = std::max(limit, std::abs(value(s,leg)));
+        for (const auto &s : feeds.history) for (int leg = 0; leg < lines; ++leg)
+            if (total || visible[leg]) limit = std::max(limit, std::abs(value(s,leg)));
         limit = std::ceil(limit);
-        QRectF r(63, 10 + axis * (height() - 28) * .5, width()-80, (height()-28)*.5 - 8);
+        double plotHeight = (height() - 28.) / plots;
+        QRectF r(48, 10 + axis * plotHeight, width()-68, plotHeight - 8);
         p.setPen(grid);
         for (int i = 0; i <= 4; ++i) {
             double x = r.left() + i * r.width() / 4; p.drawLine(QPointF(x,r.top()), QPointF(x,r.bottom()));
-            if (axis == 1) {
+            if (axis == plots - 1) {
                 p.setPen(muted);
                 p.drawText(QRectF(x-20,r.bottom()+2,40,18), Qt::AlignCenter, QString("%1 s").arg(-20+5*i));
                 p.setPen(grid);
@@ -123,19 +128,57 @@ void TrendView::paintEvent(QPaintEvent *) {
         p.setPen(QColor("#566164"));
         p.drawLine(QPointF(r.left(), r.center().y()), QPointF(r.right(), r.center().y()));
         p.setPen(text);
-        p.drawText(QRectF(0, r.top()-6, 57, 18), Qt::AlignRight, QString("+%1").arg(limit));
-        p.drawText(QRectF(0, r.center().y()-9, 57, 18), Qt::AlignRight, axis ? "rpm" : "N·m");
-        p.drawText(QRectF(0, r.bottom()-11, 57, 18), Qt::AlignRight, QString("−%1").arg(limit));
+        p.drawText(QRectF(0, r.top()-6, 42, 18), Qt::AlignRight, QString("+%1").arg(limit));
+        p.drawText(QRectF(0, r.center().y()-9, 42, 18), Qt::AlignRight, axis || total ? "W" : "N·m");
+        p.drawText(QRectF(0, r.bottom()-11, 42, 18), Qt::AlignRight, QString("−%1").arg(limit));
         p.setRenderHint(QPainter::Antialiasing);
-        for (int leg = 0; leg < 4; ++leg) {
-            if (!visible[leg]) continue;
+        for (int leg = 0; leg < lines; ++leg) {
+            if (!total && !visible[leg]) continue;
             QPolygonF trace;
             for (const auto &s : feeds.history)
                 trace.append({r.right() - (end-s.time)*r.width()/20, r.center().y() - value(s,leg)*r.height()/(2*limit)});
-            p.setPen(QPen(colors[leg], 1.6));
+            p.setPen(QPen(total ? text : colors[leg], 1.6));
             p.drawPolyline(trace);
         }
     }
+}
+
+RenderView::RenderView(Feeds &f) : feeds(f) {
+    setMinimumSize(330, 210);
+    setCursor(Qt::OpenHandCursor);
+    setToolTip("左键拖动旋转 · 滚轮缩放");
+    orbit.x = 25.;
+    orbit.y = -20.;
+    orbit.z = 2.75;
+    cameraControl = feeds.node->create_publisher<geometry_msgs::msg::Vector3>(
+        "/rc/mujoco/orbit", rclcpp::QoS(1).transient_local());
+    cameraControl->publish(orbit);
+}
+
+void RenderView::mousePressEvent(QMouseEvent *event) {
+    if (event->button() == Qt::LeftButton) {
+        previous = event->pos();
+        setCursor(Qt::ClosedHandCursor);
+    }
+}
+
+void RenderView::mouseMoveEvent(QMouseEvent *event) {
+    if (!(event->buttons() & Qt::LeftButton)) return;
+    const QPoint delta = event->pos() - previous;
+    previous = event->pos();
+    orbit.x = std::remainder(orbit.x - delta.x() * 180. / width(), 360.);
+    orbit.y = std::clamp(orbit.y - delta.y() * 120. / height(), -89., 89.);
+    cameraControl->publish(orbit);
+}
+
+void RenderView::mouseReleaseEvent(QMouseEvent *event) {
+    if (event->button() == Qt::LeftButton) setCursor(Qt::OpenHandCursor);
+}
+
+void RenderView::wheelEvent(QWheelEvent *event) {
+    orbit.z = std::clamp(orbit.z * std::pow(.87, event->angleDelta().y()/120.), .3, 30.);
+    cameraControl->publish(orbit);
+    event->accept();
 }
 
 void RenderView::paintEvent(QPaintEvent *) {

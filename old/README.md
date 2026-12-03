@@ -1,6 +1,8 @@
 # 归档记录
 
-20261203_1113 将 20261203_1104 的仪表盘快照从 `artifacts/png/` 移至 [old/png](png/78dog坡道_MID360S参考安装_原生RViz仪表盘_20261203_1104.png)。现行 RViz 使用 [URDF 完整可视网格](../artifacts/png/78dog坡道_URDF整机模型_RViz仪表盘_20261203_1113.png)。
+20261203_1127 将 20261203_1113 的仪表盘截图从 `artifacts/png/` 移至 [old/png](png/78dog坡道_URDF整机模型_RViz仪表盘_20261203_1113.png)。继任版本支持独立拖动双视角，显示 [16 轴与整机机械功率](../artifacts/png/78dog坡道_双视角与16轴功率_整机机械功率仪表盘_20261203_1127.png)。
+
+20261203_1113 将 20261203_1104 的仪表盘快照从 `artifacts/png/` 移至 [old/png](png/78dog坡道_MID360S参考安装_原生RViz仪表盘_20261203_1104.png)。现行 RViz 使用 [URDF 完整可视网格](png/78dog坡道_URDF整机模型_RViz仪表盘_20261203_1113.png)。
 
 20261203_1038 退役 20261203_1022 的浏览器观测台。旧入口 `script/rc_board_server.py`、`web/board/` 和窗口采集启动脚本保存在 Git 标签 `rc-observation-board-20261203_1022`。继任版本使用[原生 Qt 仪表盘和无头仿真](../docs/RC_PERCEPTION.md#原生桌面仪表盘)。
 

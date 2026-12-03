@@ -113,7 +113,9 @@ Feeds::Feeds(rclcpp::Node::SharedPtr n) : node(n) {
                 size_t j = it - msg.name.begin();
                 if (it == msg.name.end() || j >= msg.effort.size() || j >= msg.velocity.size()) return;
                 sample.torque[i] = msg.effort[j];
-                sample.rpm[i] = msg.velocity[j] * 60. / (2. * M_PI);
+                sample.power[i] = msg.effort[j] * msg.velocity[j];
+                if (!std::isfinite(sample.power[i])) return;
+                sample.totalPower += sample.power[i];
             }
             if (!history.empty() && sample.time <= history.back().time) history.clear();
             history.push_back(sample);
