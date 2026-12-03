@@ -14,6 +14,7 @@ def marker(name, frame, stamp, lines, color, width):
     msg = Marker(header=Header(frame_id=frame, stamp=stamp), ns=name, id=0,
                  type=Marker.LINE_LIST, action=Marker.ADD)
     msg.pose.orientation.w = 1.0
+    msg.frame_locked = frame != "map"
     msg.scale.x = width
     msg.color = ColorRGBA(r=color[0], g=color[1], b=color[2], a=1.0)
     msg.points = [Point(x=float(x), y=float(y), z=float(z)) for pair in lines for x, y, z in pair]

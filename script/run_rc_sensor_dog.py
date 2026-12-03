@@ -1,10 +1,12 @@
 """Drive the MuJoCo robot and publish head-mounted returns and poses to ROS 2."""
 
 from collections import deque
+from pathlib import Path as FilePath
 import faulthandler
 import json
 import signal
 import time
+import xml.etree.ElementTree as ET
 
 import mujoco
 import numpy as np
@@ -25,7 +27,7 @@ from rc_observer_camera import VideoStream
 from rc_scene_lines import robot_lines, scene_reference
 from tf2_ros import StaticTransformBroadcaster, TransformBroadcaster
 
-from rc_head_sensors import HeadSensors, MOUNTS, sensor_poses
+from rc_head_sensors import CHASSIS_TO_FLU, HeadSensors, MOUNTS, sensor_poses
 from rc_sensor_model import cached_ramp_robot
 from run_rc_course import Route, motion, start_pose
 from plot_jump_trace import JOINTS, LEGS
@@ -41,16 +43,45 @@ def transform(parent, child, position, rotation, stamp):
     return msg
 
 
+def rviz_description(model):
+    urdf = FilePath(__file__).resolve().parents[1] / "model/robot_fixed.urdf"
+    description = ET.parse(urdf).getroot()
+    visual_geoms = np.flatnonzero((model.geom_group == 1) & (model.geom_type == mujoco.mjtGeom.mjGEOM_MESH))
+    colors = {model.mesh(model.geom_dataid[g]).name: model.geom_rgba[g] for g in visual_geoms}
+    for visual in description.findall("link/visual"):
+        mesh = visual.find("geometry/mesh")
+        if mesh is not None and visual.find("material") is None:
+            color = colors.get(FilePath(mesh.attrib["filename"]).stem)
+            if color is not None:
+                rgba = " ".join(map(str, color))
+                material = ET.SubElement(visual, "material", name="mujoco_" + rgba.replace(" ", "_"))
+                ET.SubElement(material, "color", rgba=rgba)
+    for mesh in description.iter("mesh"):
+        mesh.set("filename", (urdf.parent / mesh.attrib["filename"]).resolve(strict=True).as_uri())
+    return description
+
+
 class SensorsNode(Node):
-    def __init__(self):
+    def __init__(self, robot):
         super().__init__("rc_sensor_dog")
         self.scanner = HeadSensors()
         self.dynamic_tf = TransformBroadcaster(self)
         self.mounts_tf = StaticTransformBroadcaster(self)
         self.clouds = {name: self.create_publisher(PointCloud2, "/rc/demo/" + name, qos_profile_sensor_data)
                        for name in MOUNTS}
-        self.mounts_tf.sendTransform([transform("base_link", name + "_frame", *pose, self.get_clock().now().to_msg())
-                                      for name, pose in MOUNTS.items()])
+        stamp = self.get_clock().now().to_msg()
+        chassis = robot.model.body(robot.chassis).name
+        self.mounts_tf.sendTransform([
+            transform("base_link", chassis, np.zeros(3), CHASSIS_TO_FLU.T, stamp),
+            *(transform("base_link", name + "_frame", *pose, stamp) for name, pose in MOUNTS.items()),
+        ])
+        description = rviz_description(robot.model)
+        self.description_pub = self.create_publisher(String, "/robot_description",
+            QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL))
+        self.description_pub.publish(String(data=ET.tostring(description, encoding="unicode")))
+        self.link_pairs = [(robot.model.body(joint.find("parent").attrib["link"]),
+                            robot.model.body(joint.find("child").attrib["link"]))
+                           for joint in description.findall("joint")]
         self.path_pub = self.create_publisher(Path, "/rc/path", QoSProfile(depth=1,
                                                 durability=DurabilityPolicy.TRANSIENT_LOCAL))
         self.path = deque(maxlen=600)
@@ -79,7 +110,13 @@ class SensorsNode(Node):
 
     def scan(self, robot, base, axes, poses, stamp, depth):
         tf = transform("map", "base_link", base, axes, stamp)
-        self.dynamic_tf.sendTransform(tf)
+        link_tf = [tf]
+        for parent, child in self.link_pairs:
+            parent_axes = robot.data.xmat[parent.id].reshape(3, 3)
+            delta = robot.data.xpos[child.id] - robot.data.xpos[parent.id]
+            rotation = parent_axes.T @ robot.data.xmat[child.id].reshape(3, 3)
+            link_tf.append(transform(parent.name, child.name, parent_axes.T @ delta, rotation, stamp))
+        self.dynamic_tf.sendTransform(link_tf)
         if self.scanner.scan_number % 5 == 0:
             pose = PoseStamped(header=tf.header)
             pose.pose.position.x, pose.pose.position.y, pose.pose.position.z = map(float, base)
@@ -151,7 +188,8 @@ def run(node, robot, observer, depth):
             if not node.scanner.lidar_hits:
                 node.scanner.lidar_hits.append(np.empty((0, 3)))
             counts = node.scan(robot, base, axes, poses, stamp, depth)
-            node.geometry_pub.publish(robot_lines(robot, ids, stamp))
+            if node.geometry_pub.get_subscription_count():
+                node.geometry_pub.publish(robot_lines(robot, ids, stamp))
             node.joints_pub.publish(JointState(
                 header=Header(stamp=stamp, frame_id="base_link"),
                 name=names, position=data.qpos[addresses].tolist(), velocity=(data.qvel[dofs] if node.fault else pre_speed).tolist(),
@@ -172,7 +210,7 @@ def main():
     faulthandler.register(signal.SIGUSR1)
     robot = cached_ramp_robot()
     rclpy.init()
-    node = SensorsNode()
+    node = SensorsNode(robot)
     depth = DepthCamera(robot.model)
     observer = VideoStream(robot, node)
     try:

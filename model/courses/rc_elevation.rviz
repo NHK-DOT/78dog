@@ -47,10 +47,13 @@ Visualization Manager:
       Enabled: true
       Topic: {Value: /rc/path, Reliability Policy: Reliable, Durability Policy: Transient Local, Depth: 1}
       Color: 255; 255; 255
-    - Class: rviz_default_plugins/Marker
-      Name: Robot
+    - Class: rviz_default_plugins/RobotModel
+      Name: 78dog
       Enabled: true
-      Topic: {Value: /rc/robot_lines, Reliability Policy: Best Effort, Durability Policy: Volatile, Depth: 1}
+      Description Source: Topic
+      Description Topic: {Value: /robot_description, Reliability Policy: Reliable, Durability Policy: Transient Local, Depth: 1}
+      Visual Enabled: true
+      Collision Enabled: false
     - Class: rviz_default_plugins/MarkerArray
       Name: FOV
       Enabled: true
