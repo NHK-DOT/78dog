@@ -14,15 +14,15 @@
 
 现行 78dog 的七项独立 MuJoCo 试跑。视频按原速播放，左上角为仿真时间；轨迹记录机身和 16 个关节的位姿。
 
-| 障碍 | MP4 · 25 fps | CSV · 50 Hz |
-|---|---|---|
-| 沟壑组合 | [视频](artifacts/mp4/78dog沟壑组合_fullObstacle虚拟485_25fps越障回放_20261205_0434.mp4?raw=1) | [轨迹](artifacts/csv/78dog沟壑组合_fullObstacle虚拟485_独立越障回放_20261205_0410.csv) |
-| 梅花桩 | [视频](artifacts/mp4/78dog梅花桩_fullObstacle虚拟485_25fps越障回放_20261205_0434.mp4?raw=1) | [轨迹](artifacts/csv/78dog梅花桩_fullObstacle虚拟485_独立越障回放_20261205_0411.csv) |
-| 单木桥 | [视频](artifacts/mp4/78dog单木桥_fullObstacle虚拟485_25fps越障回放_20261205_0434.mp4?raw=1) | [轨迹](artifacts/csv/78dog单木桥_fullObstacle虚拟485_独立越障回放_20261205_0411.csv) |
-| 限高框架 | [视频](artifacts/mp4/78dog限高框架_fullObstacle虚拟485_25fps越障回放_20261205_0434.mp4?raw=1) | [轨迹](artifacts/csv/78dog限高框架_fullObstacle虚拟485_独立越障回放_20261205_0410.csv) |
-| 高墙 | [视频](artifacts/mp4/78dog高墙_fullObstacle虚拟485_25fps越障回放_20261205_0434.mp4?raw=1) | [轨迹](artifacts/csv/78dog高墙_fullObstacle虚拟485_独立越障回放_20261205_0410.csv) |
-| 轮胎阵 | [视频](artifacts/mp4/78dog轮胎阵_fullObstacle虚拟485_25fps越障回放_20261205_0434.mp4?raw=1) | [轨迹](artifacts/csv/78dog轮胎阵_fullObstacle虚拟485_独立越障回放_20261205_0411.csv) |
-| 砖木坑 | [视频](artifacts/mp4/78dog砖木坑_fullObstacle虚拟485_25fps越障回放_20261205_0434.mp4?raw=1) | [轨迹](artifacts/csv/78dog砖木坑_fullObstacle虚拟485_独立越障回放_20261205_0411.csv) |
+| 障碍 | GIF 预览 | MP4 · 25 fps | CSV · 50 Hz |
+|---|---|---|---|
+| 沟壑组合 | ![沟壑组合回放](artifacts/gif/78dog沟壑组合_fullObstacle虚拟485_12.5fps越障回放_20261205_0443.gif) | [视频](artifacts/mp4/78dog沟壑组合_fullObstacle虚拟485_25fps越障回放_20261205_0434.mp4?raw=1) | [轨迹](artifacts/csv/78dog沟壑组合_fullObstacle虚拟485_独立越障回放_20261205_0410.csv) |
+| 梅花桩 | ![梅花桩回放](artifacts/gif/78dog梅花桩_fullObstacle虚拟485_12.5fps越障回放_20261205_0443.gif) | [视频](artifacts/mp4/78dog梅花桩_fullObstacle虚拟485_25fps越障回放_20261205_0434.mp4?raw=1) | [轨迹](artifacts/csv/78dog梅花桩_fullObstacle虚拟485_独立越障回放_20261205_0411.csv) |
+| 单木桥 | ![单木桥回放](artifacts/gif/78dog单木桥_fullObstacle虚拟485_12.5fps越障回放_20261205_0443.gif) | [视频](artifacts/mp4/78dog单木桥_fullObstacle虚拟485_25fps越障回放_20261205_0434.mp4?raw=1) | [轨迹](artifacts/csv/78dog单木桥_fullObstacle虚拟485_独立越障回放_20261205_0411.csv) |
+| 限高框架 | ![限高框架回放](artifacts/gif/78dog限高框架_fullObstacle虚拟485_12.5fps越障回放_20261205_0443.gif) | [视频](artifacts/mp4/78dog限高框架_fullObstacle虚拟485_25fps越障回放_20261205_0434.mp4?raw=1) | [轨迹](artifacts/csv/78dog限高框架_fullObstacle虚拟485_独立越障回放_20261205_0410.csv) |
+| 高墙 | ![高墙回放](artifacts/gif/78dog高墙_fullObstacle虚拟485_12.5fps越障回放_20261205_0443.gif) | [视频](artifacts/mp4/78dog高墙_fullObstacle虚拟485_25fps越障回放_20261205_0434.mp4?raw=1) | [轨迹](artifacts/csv/78dog高墙_fullObstacle虚拟485_独立越障回放_20261205_0410.csv) |
+| 轮胎阵 | ![轮胎阵回放](artifacts/gif/78dog轮胎阵_fullObstacle虚拟485_12.5fps越障回放_20261205_0443.gif) | [视频](artifacts/mp4/78dog轮胎阵_fullObstacle虚拟485_25fps越障回放_20261205_0434.mp4?raw=1) | [轨迹](artifacts/csv/78dog轮胎阵_fullObstacle虚拟485_独立越障回放_20261205_0411.csv) |
+| 砖木坑 | ![砖木坑回放](artifacts/gif/78dog砖木坑_fullObstacle虚拟485_12.5fps越障回放_20261205_0443.gif) | [视频](artifacts/mp4/78dog砖木坑_fullObstacle虚拟485_25fps越障回放_20261205_0434.mp4?raw=1) | [轨迹](artifacts/csv/78dog砖木坑_fullObstacle虚拟485_独立越障回放_20261205_0411.csv) |
 
 [下载七项试跑的 500 Hz 接触记录](artifacts/zip/78dog七项障碍_fullObstacle虚拟485_500Hz接触记录_20261205_0411.zip?raw=1)。在仓库根目录用以下命令打开交互回放，空格播放或暂停，J/K 逐帧查看。
 
