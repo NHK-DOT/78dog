@@ -10,6 +10,26 @@
 | :---: | :---: | :---: |
 | [![原地跳跃动图](artifacts/gif/原地跳跃_净空8.01cm_20fps_20261201_0050.gif)](artifacts/mp4/原地跳跃_120fps_20261130_2353.mp4) | [![平滑滚动动图](artifacts/gif/滚动_膝角75度平滑启停_20fps_20261201_0050.gif)](artifacts/mp4/滚动_膝角75度平滑启停_120fps_20261130_2353.mp4) | [![目标轮速 823.7 rpm 前行动图](artifacts/gif/前行_膝角75度_目标轮速823.7rpm_20fps_20261201_0050.gif)](artifacts/mp4/前行_48V膝角75度_平地稳态70pct_轮速823.7rpm_120fps_20261201_0003.mp4) |
 
+## 七项障碍回放
+
+现行 78dog 的七项独立 MuJoCo 试跑。视频按原速播放，左上角为仿真时间；轨迹记录机身和 16 个关节的位姿。
+
+| 障碍 | MP4 · 25 fps | CSV · 50 Hz |
+|---|---|---|
+| 沟壑组合 | [视频](artifacts/mp4/78dog沟壑组合_fullObstacle虚拟485_25fps越障回放_20261205_0434.mp4?raw=1) | [轨迹](artifacts/csv/78dog沟壑组合_fullObstacle虚拟485_独立越障回放_20261205_0410.csv) |
+| 梅花桩 | [视频](artifacts/mp4/78dog梅花桩_fullObstacle虚拟485_25fps越障回放_20261205_0434.mp4?raw=1) | [轨迹](artifacts/csv/78dog梅花桩_fullObstacle虚拟485_独立越障回放_20261205_0411.csv) |
+| 单木桥 | [视频](artifacts/mp4/78dog单木桥_fullObstacle虚拟485_25fps越障回放_20261205_0434.mp4?raw=1) | [轨迹](artifacts/csv/78dog单木桥_fullObstacle虚拟485_独立越障回放_20261205_0411.csv) |
+| 限高框架 | [视频](artifacts/mp4/78dog限高框架_fullObstacle虚拟485_25fps越障回放_20261205_0434.mp4?raw=1) | [轨迹](artifacts/csv/78dog限高框架_fullObstacle虚拟485_独立越障回放_20261205_0410.csv) |
+| 高墙 | [视频](artifacts/mp4/78dog高墙_fullObstacle虚拟485_25fps越障回放_20261205_0434.mp4?raw=1) | [轨迹](artifacts/csv/78dog高墙_fullObstacle虚拟485_独立越障回放_20261205_0410.csv) |
+| 轮胎阵 | [视频](artifacts/mp4/78dog轮胎阵_fullObstacle虚拟485_25fps越障回放_20261205_0434.mp4?raw=1) | [轨迹](artifacts/csv/78dog轮胎阵_fullObstacle虚拟485_独立越障回放_20261205_0411.csv) |
+| 砖木坑 | [视频](artifacts/mp4/78dog砖木坑_fullObstacle虚拟485_25fps越障回放_20261205_0434.mp4?raw=1) | [轨迹](artifacts/csv/78dog砖木坑_fullObstacle虚拟485_独立越障回放_20261205_0411.csv) |
+
+[下载七项试跑的 500 Hz 接触记录](artifacts/zip/78dog七项障碍_fullObstacle虚拟485_500Hz接触记录_20261205_0411.zip?raw=1)。在仓库根目录用以下命令打开交互回放，空格播放或暂停，J/K 逐帧查看。
+
+```bash
+.venv/bin/python script/replay_rc_ramp.py --trajectory artifacts/csv/78dog沟壑组合_fullObstacle虚拟485_独立越障回放_20261205_0410.csv
+```
+
 ## 项目资料
 
 [2027 足式机器人挑战赛规则 V2.0](docs/RC2027_RULES_V2.md) · [组委会规则 PDF](artifacts/pdf/RC2027足式机器人_V2.0_比赛规则原文_20261029_1525.pdf) · [障碍场 XML](model/courses/Robocon2027.xml)
