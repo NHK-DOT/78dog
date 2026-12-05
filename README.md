@@ -6,4 +6,6 @@
 
 [七地形联合训练权重](model/policies/78dog_seven_terrain_supermimic.pt?raw=1) · [七地形训练与验收结果](docs/SEVEN_TERRAIN_SUPERMIMIC.md)
 
-[78dog SuperMimic 限高架专项试验与六起点验收](docs/SEVEN_TERRAIN_SUPERMIMIC.md#限高架整机净空专项)
+![78dog SuperMimic 限高架第 4 组，顶部最小净空 10.1 mm，全程无碰架，侧向越界，出框后未站稳](artifacts/gif/78dog限高架_SuperMimic顶部净空10.1mm_无碰架出框回放_20261206_0050.gif)
+
+[限高架第 4 组回放 GIF](artifacts/gif/78dog限高架_SuperMimic顶部净空10.1mm_无碰架出框回放_20261206_0050.gif) · [本次结果与验收判据](docs/SEVEN_TERRAIN_SUPERMIMIC.md#限高架整机净空专项) · [六组数据 CSV](artifacts/csv/78dog限高架_SuperMimic整机净空_六起点冻结验收_20261206_0044.csv)
