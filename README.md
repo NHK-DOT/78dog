@@ -10,6 +10,12 @@
 | :---: | :---: | :---: |
 | [![原地跳跃动图](artifacts/gif/原地跳跃_净空8.01cm_20fps_20261201_0050.gif)](artifacts/mp4/原地跳跃_120fps_20261130_2353.mp4) | [![平滑滚动动图](artifacts/gif/滚动_膝角75度平滑启停_20fps_20261201_0050.gif)](artifacts/mp4/滚动_膝角75度平滑启停_120fps_20261130_2353.mp4) | [![目标轮速 823.7 rpm 前行动图](artifacts/gif/前行_膝角75度_目标轮速823.7rpm_20fps_20261201_0050.gif)](artifacts/mp4/前行_48V膝角75度_平地稳态70pct_轮速823.7rpm_120fps_20261201_0003.mp4) |
 
+## S-Dog 与 78dog 仿真视频
+
+[观看或下载 MP4 · 38 秒](artifacts/mp4/Sdog与78dog_盲策略演示与轮腿跟速_坡顶停车对照_20261205_2207.mp4?raw=1)
+
+前 15 秒收录 S-Dog V2.01 作者发布的旧版盲策略平地和粗糙地形动图。随后是本机重新录制的 78dog MuJoCo 闭环仿真，依次展示平地转向、低矮起伏路和约 20° 坡道停车。视频中的坡道试跑在 4.50 秒到达末航点，5.52 秒四轮停稳；同一策略在三个起点中有两个停稳。[S-Dog 原项目和演示来源](https://github.com/Lain-Ego0/sdog_supermimic/blob/b06b009c264973fad992402e5631a9192a0ee53c/README_zh.md) · [上游许可及署名](docs/licenses/sdog_supermimic.txt)
+
 ## 七项障碍回放
 
 现行 78dog 的七项独立 MuJoCo 试跑。视频按原速播放，左上角为仿真时间；轨迹记录机身和 16 个关节的位姿。
