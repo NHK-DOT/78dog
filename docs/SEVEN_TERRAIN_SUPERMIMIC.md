@@ -41,6 +41,8 @@ runner="$HOME/supermimic_ws/78dog-cuda/bin/python"
 
 ## 限高架整机净空专项
 
+旧 GIF 执行手写的连续策略。每 20 ms，`features` 根据车头、车尾和框架的距离连续混合站姿和低姿，`targets` 用两行几何控制参数生成腿轴目标和轮速。代码中没有离散动作阶段或定时切换。训练先在 MuJoCo 中搜索参数，再通过上游 SuperMimic 的 `WorldModel` 做小幅梯度优化。冻结回放只加载 `weights`。发布的训练前权重与最终检查点内的 `actor.prior` 一致。[执行源码](../script/train_gantry_clearance.py) · [世界模型训练](../script/fit_gantry_world_model.py) · [训练前参数](../model/policies/78dog_gantry_clearance_search_prior.pt?raw=1) · [上游世界模型源码](https://github.com/Lain-Ego0/sdog_supermimic/blob/b06b009c264973fad992402e5631a9192a0ee53c/agents/supermimic/world_model.py)
+
 这次单独训练了限高架策略，采用低位机头外壳、URDF 腿轴行程和 48 V 电机限矩。每 20 ms 给出 12 轴关节目标和 4 路轮速。策略直接读取仿真中的整机外形和框架位置。前后腿的低姿目标分别参与搜索，两侧共享镜像参数。收腿方向只作为轨迹诊断。此项训练使用独立权重。[冻结权重](../model/policies/78dog_gantry_clearance_supermimic.pt?raw=1) · [逐次验收 CSV](../artifacts/csv/78dog限高架_SuperMimic整机净空_六起点冻结验收_20261206_0044.csv)
 
 梁底离地 290 mm。只要整机的前后范围与框架通道重叠，每个 2 ms 物理步都要求整机最高点低于梁底、左右外缘在立柱内沿以内，并单独统计与所有横梁和立柱的实际接触。外形包括 CAD 网格、轮子和机头外壳。整机最高点可能落在横梁水平投影以外，净空越界与实际接触分别记录。整机出框要求车尾越过出口平面。起身停稳要求从架外连续 1 s 保持四轮承重、站姿关节误差小于 0.16 rad、机身线速度小于 0.02 m/s、角速度小于 0.06 rad/s。
@@ -66,4 +68,31 @@ runner="$HOME/supermimic_ws/78dog-cuda/bin/python"
 "$runner" script/train_gantry_clearance.py evaluate \
   --checkpoint model/policies/78dog_gantry_clearance_supermimic.pt \
   --csv /tmp/78dog_gantry_clearance_eval.csv
+```
+
+## 侧视向下折叠
+
+目标是机身向下蹲，侧视前膝向后、后膝向前，各膝位于髋轴下方、轮轴上方，各侧前轮始终在后轮前面。按机身前向投影髋轴、膝轴和轮心，每个 2 ms 物理步检查膝的折向和两侧轮序。旧限高架 GIF 在 23 s 内有 22.152 s 至少一侧轮序颠倒或重合，最小有符号轴距为 −0.4444 m。[几何与回放检查源码](../script/check_gantry_fold.py)
+
+独立的平地下蹲实验在同一模型上采集 32 段候选动作，共 7,680 个 20 ms 转移。先用实测的下降幅度、膝部余量和稳定性选取示范，再训练 49 输入、64 隐藏单元、16 输出的神经策略，使用上游 SuperMimic 世界模型做八步可微预测。执行时每 20 ms 由冻结网络读取本体观测与伺服目标，直接输出 12 个腿轴目标和四个轮速。采集用的示范关节目标只在训练期间使用。仿真使用低位机头外壳和 ±1.57 rad 腿轴行程。[训练与复跑源码](../script/train_downward_fold.py) · [训练权重](../model/policies/78dog_downward_fold_supermimic.pt?raw=1) · [5 秒侧视 GIF](../artifacts/gif/78dog平地下蹲_前后膝相向轮序保持_侧视折叠回放_20261206_0104.gif)
+
+| 起始偏航 (rad) | 机身下降 (mm) | 全程最小前后轴距 (mm) | 全程最小膝部折向余量 (mm) | 最后一秒整机顶部高度 (mm) | 结束时承重轮数 |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 74.8 | 578.8 | 45.1 | 545.2–545.7 | 4 |
+| −0.035 | 74.8 | 578.8 | 45.3 | 545.3–545.7 | 4 |
+| +0.035 | 74.8 | 578.8 | 45.2 | 545.2–545.6 | 4 |
+
+这三次在平地完成侧视折叠，整机仍高于 290 mm 梁底。另作静态几何筛查，限定水平机身、前后镜像、四轮最低点高度差不超过 2 mm、侧向宽度不超过 800 mm，其他部件允许至多 2 mm 的落地误差。髋侧摆为零的 100×100 网格中，符合折向及上述几何条件的最低整机高度约 538 mm；加入 41 档对称髋侧摆的 41×40×40 网格中约为 542 mm。这里给出的是离散采样结果，尚未覆盖非对称、机身倾斜和动态过架动作。
+
+在上节 Python 环境中运行下列命令。录 GIF 须安装 Pillow；旧限高架 GIF 录制还使用 imageio-ffmpeg。字库默认使用 Noto Sans CJK，可用 `--font` 指定路径。
+
+```bash
+"$runner" script/train_downward_fold.py evaluate --checkpoint model/policies/78dog_downward_fold_supermimic.pt
+"$runner" script/train_downward_fold.py train --checkpoint /tmp/78dog_downward_fold.pt
+MUJOCO_GL=egl "$runner" script/train_downward_fold.py evaluate --checkpoint model/policies/78dog_downward_fold_supermimic.pt --gif /tmp/78dog-downward.gif
+gantry_csv=artifacts/csv/78dog限高架_SuperMimic整机净空_六起点冻结验收_20261206_0044.csv
+gantry_weights=model/policies/78dog_gantry_clearance_supermimic.pt
+"$runner" script/check_gantry_fold.py --checkpoint "$gantry_weights" --csv "$gantry_csv"
+MUJOCO_GL=egl "$runner" script/record_gantry_clearance.py --checkpoint "$gantry_weights" --csv "$gantry_csv" --output /tmp/78dog-gantry.gif
+"$runner" script/fit_gantry_world_model.py --initial model/policies/78dog_gantry_clearance_search_prior.pt --checkpoint /tmp/78dog_gantry_retrained.pt
 ```
