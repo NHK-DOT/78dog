@@ -156,8 +156,19 @@ def evaluate(robot, checkpoint, gif=None, font=None):
             lowest = np.full(3, np.inf)
             final_heights = []
             frames = [(0., robot.data.qpos.copy())] if gif and yaw == 0 else []
+            initial_knees = robot.data.xanchor[robot.knee_joints].copy()
+            initial_wheels = robot.data.geom_xpos[robot.wheel_geoms].copy()
+            peak_knee_shift = np.zeros(4)
+            peak_wheel_shift = np.zeros(4)
+
+            def measure_positions(sim):
+                knees = np.linalg.norm(sim.data.xanchor[sim.knee_joints] - initial_knees, axis=1)
+                wheels = np.linalg.norm(sim.data.geom_xpos[sim.wheel_geoms] - initial_wheels, axis=1)
+                np.maximum(peak_knee_shift, knees, out=peak_knee_shift)
+                np.maximum(peak_wheel_shift, wheels, out=peak_wheel_shift)
 
             def measure(sim, time, pose, velocity):
+                measure_positions(sim)
                 np.minimum(lowest, sim.side_view(), out=lowest)
                 if time >= 4.:
                     final_heights.append(sim.envelope(exact=True)[1][2])
@@ -168,11 +179,18 @@ def evaluate(robot, checkpoint, gif=None, font=None):
                 robot.drive_targets(a[:12], a[12:], measure)
                 if frames and (tick+1) % 5 == 0:
                     frames.append((robot.data.time, robot.data.qpos.copy()))
+            measure_positions(robot)
             print(f"yaw {yaw:+.3f}, initial top {initial[-1]:.4f} m, last second top "
                   f"{min(final_heights):.4f} to {max(final_heights):.4f} m, minimum axle "
                   f"{lowest[0]:.4f} m, knee bend {lowest[1]:.4f} m, vertical order "
                   f"{lowest[2]:.4f} m, chassis drop {initial[2]-robot.data.qpos[2]:.4f} m, "
                   f"final loaded wheels {len(robot.contacts()[0])}", flush=True)
+            print("Peak world displacement from initial pose (mm, LF RF LR RR): "
+                  f"knee centres {np.round(1000 * peak_knee_shift, 1)}, "
+                  f"wheel centres {np.round(1000 * peak_wheel_shift, 1)}", flush=True)
+            # Numerical round-off only. This check gives no physical allowance for slip.
+            fixed = max(peak_knee_shift.max(), peak_wheel_shift.max()) <= 1e-9
+            print("Eight fixed centres:", "PASS" if fixed else "FAIL", flush=True)
             if frames:
                 render_side_view(robot, frames, gif, font)
 

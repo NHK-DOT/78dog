@@ -72,7 +72,7 @@ runner="$HOME/supermimic_ws/78dog-cuda/bin/python"
 
 ## 侧视向下折叠
 
-目标是机身向下蹲，侧视前膝向后、后膝向前，各膝位于髋轴下方、轮轴上方，各侧前轮始终在后轮前面。按机身前向投影髋轴、膝轴和轮心，每个 2 ms 物理步检查膝的折向和两侧轮序。旧限高架 GIF 在 23 s 内有 22.152 s 至少一侧轮序颠倒或重合，最小有符号轴距为 −0.4444 m。[几何与回放检查源码](../script/check_gantry_fold.py)
+这版历史实验检查了机身下降、侧视前后膝相向和前后轮保持顺序。按机身前向投影髋轴、膝轴和轮心，每个 2 ms 物理步检查膝的折向和两侧轮序。原判据漏检了膝轴中心和轮心相对于地面的位移。该平地下蹲策略未通过固定位置复核。另一个限高架 GIF 在 23 s 内有 22.152 s 至少一侧轮序颠倒或重合，最小有符号轴距为 −0.4444 m。[几何与回放检查源码](../script/check_gantry_fold.py)
 
 独立的平地下蹲实验在同一模型上采集 32 段候选动作，共 7,680 个 20 ms 转移。先用实测的下降幅度、膝部余量和稳定性选取示范，再训练 49 输入、64 隐藏单元、16 输出的神经策略，使用上游 SuperMimic 世界模型做八步可微预测。执行时每 20 ms 由冻结网络读取本体观测与伺服目标，直接输出 12 个腿轴目标和四个轮速。采集用的示范关节目标只在训练期间使用。仿真使用低位机头外壳和 ±1.57 rad 腿轴行程。[训练与复跑源码](../script/train_downward_fold.py) · [训练权重](../model/policies/78dog_downward_fold_supermimic.pt?raw=1) · [5 秒侧视 GIF](../artifacts/gif/78dog平地下蹲_前后膝相向轮序保持_侧视折叠回放_20261206_0104.gif)
 
@@ -96,3 +96,18 @@ gantry_weights=model/policies/78dog_gantry_clearance_supermimic.pt
 MUJOCO_GL=egl "$runner" script/record_gantry_clearance.py --checkpoint "$gantry_weights" --csv "$gantry_csv" --output /tmp/78dog-gantry.gif
 "$runner" script/fit_gantry_world_model.py --initial model/policies/78dog_gantry_clearance_search_prior.pt --checkpoint /tmp/78dog_gantry_retrained.pt
 ```
+
+## 膝轴与轮心固定
+
+机身向下折叠期间，四个膝轴中心和四个轮心各自保持起始时的地面坐标，关节夹角可以改变。以旧平地下蹲 GIF 的同一冻结权重、同一起点重跑 5 s，每 2 ms 计算这八个点相对于各自起点的三维位移，并记录峰值。正向起点结果如下，两组 ±0.035 rad 起始偏航也都出现膝轴和轮心位移。
+
+| 正向起点的峰值位移 (mm) | 左前 | 右前 | 左后 | 右后 |
+|---|---:|---:|---:|---:|
+| 膝轴中心 | 181.6 | 177.0 | 163.9 | 165.5 |
+| 轮心 | 226.2 | 216.6 | 195.3 | 204.1 |
+
+从该站姿做水平、同侧平面内的对称下蹲，固定膝轴后，每个髋轴必须沿以膝轴为圆心、大腿长度为半径的圆弧运动。机身下降 5 mm 时，前后髋轴所需间距为 572.11 mm，刚性机身上的实际间距为 561.71 mm。下降 74.8 mm 时所需间距为 668.26 mm。该姿态没有符合固定位置要求的水平侧视下蹲路径。
+
+进一步放开机身水平平移、三轴转动和全部 12 个腿轴。起始姿态八点的平移雅可比矩阵秩为 17（18 个速度自由度，轮自转不改变轮心位置），其零空间内机身竖直速度分量在数值精度内为零。分别指定下降 5 mm 和 74.8 mm，每个高度取 9 组逆运动学初值，按八点位移平方和选出的最优解仍有 3.46 mm 和 74.10 mm 的最大单点误差。这两项是局部数值搜索结果。现有实验尚未得到满足八点固定条件的下蹲策略或 GIF。
+
+使用上节环境执行 `"$runner" script/check_fixed_fold.py` 可复现几何检查。使用 `train_downward_fold.py evaluate` 可复核旧权重在三个朝向的逐点峰值位移。[固定八点的运动学检查](../script/check_fixed_fold.py) · [旧策略位移测量](../script/train_downward_fold.py)
