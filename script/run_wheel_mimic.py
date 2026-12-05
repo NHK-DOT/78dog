@@ -26,8 +26,8 @@ CONFIG = SimpleNamespace(prop_latent_dim=32, height_latent_dim=32, prop_encoder_
 class RollingActor(ProofTeacherActor):
     """Command feedforward fitted from data with bounded learned corrections."""
 
-    def __init__(self, spec):
-        super().__init__(spec, CONFIG, TERMS)
+    def __init__(self, spec, terms=TERMS):
+        super().__init__(spec, CONFIG, terms)
         self.register_buffer("command_gain", torch.zeros(3, 16))
         self.register_buffer("residual_scale", torch.tensor([0.12] * 12 + [0.075] * 4))
 
@@ -94,11 +94,21 @@ def collect(robot, task, seed, episodes):
 
 
 def train(robot, task, actor, path, seed, episodes):
-    state, target, history, action, label = collect(robot, task, seed, episodes)
+    batch = collect(robot, task, seed, episodes)
+    fit(task, actor, path, seed, batch)
+
+
+def fit(task, actor, path, seed, batch, *, sampler=None, fit_steps=850, imagined_steps=180,
+        metadata=None, critic_type=Critic):
+    state, target, history, action, label = batch
+    device = action.device
+    if sampler is None:
+        def sampler(size):
+            return torch.randint(len(action), (size,), device=device)
     heights = task.actor_heightmap(state)
     actor.command_gain.copy_(torch.linalg.pinv(state.command) @ label)
-    model = WorldModel(task, (128, 128))
-    critic = Critic(task.spec.privileged_dim, (96, 64))
+    model = WorldModel(task, (128, 128)).to(device)
+    critic = critic_type(task.spec.privileged_dim, (96, 64)).to(device)
     model.update_stats(state, action, target)
     actor.update_statistics(history)
     critic.normalizer.update(task.privileged_from_heightmap(state, heights))
@@ -110,13 +120,13 @@ def train(robot, task, actor, path, seed, episodes):
     model_opt = torch.optim.Adam(model.parameters(), lr=0.001)
     actor_opt = torch.optim.Adam(actor.parameters(), lr=0.001)
     critic_opt = torch.optim.Adam(critic.parameters(), lr=0.0005)
-    for _ in range(850):
-        ids = torch.randint(len(action), (128,))
+    for _ in range(fit_steps):
+        ids = sampler(128)
         model_loss = F.mse_loss(model.net(inputs[ids]), outputs[ids])
         model_opt.zero_grad()
         model_loss.backward()
         model_opt.step()
-        prediction = actor(history[ids], heights[ids], torch.ones(len(ids), 1))
+        prediction = actor(history[ids], heights[ids], action.new_ones((len(ids), 1)))
         _, estimate = actor.encode(history[ids])
         prior_loss = F.mse_loss(prediction, label[ids])
         actor_loss = prior_loss + 0.05 * F.mse_loss(estimate, state.physical[ids, 4:7])
@@ -128,11 +138,11 @@ def train(robot, task, actor, path, seed, episodes):
     model.requires_grad_(False)
     imagination = Imagination(task, actor, model, critic, CONFIG)
     actor_opt.param_groups[0]["lr"] = 0.00015
-    for _ in range(180):
-        ids = torch.randint(len(action), (48,))
+    for iteration in range(imagined_steps):
+        ids = sampler(48)
         critic.requires_grad_(False)
         imagined = imagination.rollout(SimpleNamespace(state=state.index(ids), history=history[ids]))
-        prior = actor(history[ids], heights[ids], torch.ones(len(ids), 1))
+        prior = actor(history[ids], heights[ids], action.new_ones((len(ids), 1)))
         # Stay near observed targets while the small world model is extrapolating.
         loss = -imagined.objective.mean() / CONFIG.horizon + 2 * F.mse_loss(prior, label[ids])
         actor_opt.zero_grad()
@@ -146,11 +156,15 @@ def train(robot, task, actor, path, seed, episodes):
         critic_opt.zero_grad()
         value_loss.backward()
         critic_opt.step()
+        if (iteration + 1) % 100 == 0:
+            print(f"imagined updates {iteration+1}/{imagined_steps}, objective {loss.item():.4f}", flush=True)
+    if not all(torch.isfinite(p).all() for net in (actor, model, critic) for p in net.parameters()):
+        raise FloatingPointError("Training produced nonfinite weights")
     path.parent.mkdir(parents=True, exist_ok=True)
     torch.save(dict(actor=actor.state_dict(), world_model=model.state_dict(), critic=critic.state_dict(),
                     seed=seed, transitions=len(action), horizon=CONFIG.horizon,
-                    task=task.spec.semantic_id), path)
-    print(f"saved {path} after {len(action)} transitions and 180 imagined updates", flush=True)
+                    task=task.spec.semantic_id, **(metadata or {})), path)
+    print(f"saved {path} after {len(action)} transitions and {imagined_steps} imagined updates", flush=True)
 
 
 def on_platform(robot):

@@ -55,9 +55,9 @@ class RollingRobot(CourseRobot):
                      -rot[2], d.qpos[self.leg_positions] - self.leg_targets,
                      d.qvel[self.leg_dofs], d.qvel[self.wheel_dofs]].astype(np.float32)
 
-    def motor_step(self, action):
+    def motor_step(self, action, *, leg_scale=LEG_SCALE, contact_callback=None):
         d = self.data
-        leg_target = np.clip(self.leg_targets + LEG_SCALE * np.clip(action[:12], -1, 1),
+        leg_target = np.clip(self.leg_targets + leg_scale * np.clip(action[:12], -1, 1),
                              self.leg_limits[:, 0], self.leg_limits[:, 1])
         wheel_target = WHEEL_SCALE * np.clip(action[12:], -1, 1)
         clipped = 0
@@ -72,6 +72,8 @@ class RollingRobot(CourseRobot):
             d.qfrc_applied[self.wheel_dofs] = actual
             clipped += np.count_nonzero(np.abs(requested - actual) > 1e-6)
             mujoco.mj_step(self.model, d)
+            if contact_callback is not None:
+                contact_callback()
         mujoco.mj_forward(self.model, d)
         return clipped / (4 * substeps)
 
@@ -82,10 +84,12 @@ class RollingRobot(CourseRobot):
         wheel = (forward + 2.5 * yaw * self.feet[:, 0]) / self.radius
         return np.r_[np.zeros(12), np.clip(wheel / WHEEL_SCALE, -1, 1)]
 
-    def ground_grid(self):
+    def ground_grid(self, exclude_prefix=""):
         m = self.model
         saved = m.geom_group.copy()
         static = (m.geom_bodyid == 0) & ((m.geom_contype != 0) | (m.geom_conaffinity != 0))
+        if exclude_prefix:
+            static &= np.array([not (m.geom(i).name or "").startswith(exclude_prefix) for i in range(m.ngeom)])
         m.geom_group[:] = np.where(static, 0, 1)
         mask = np.array([1, 0, 0, 0, 0, 0], dtype=np.uint8)
         direction = np.array([0., 0., -1.])
@@ -105,8 +109,8 @@ class RollingRobot(CourseRobot):
 class WheelTask:
     def __init__(self, grid):
         self.grid = grid
-        forward, left = torch.meshgrid(torch.arange(18) * 0.1 - 0.25,
-                                       torch.arange(9) * 0.1 - 0.4, indexing="xy")
+        forward, left = torch.meshgrid(torch.arange(18, device=grid.device) * 0.1 - 0.25,
+                                       torch.arange(9, device=grid.device) * 0.1 - 0.4, indexing="xy")
         self.forward, self.left = forward.flatten(), left.flatten()
         self.spec = AlgorithmSpec(PHYSICAL_WIDTH, PHYSICAL_WIDTH, 16, sum(TERMS),
                                   PHYSICAL_WIDTH + 3 + 162, 0, 16, 3,
