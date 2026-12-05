@@ -38,3 +38,30 @@ runner="$HOME/supermimic_ws/78dog-cuda/bin/python"
 "$runner" script/run_seven_terrain.py train --device cuda --dataset /tmp/78dog_seven_terrain_data.pt --checkpoint /tmp/78dog_seven_retrained.pt
 "$runner" script/run_seven_terrain.py evaluate --checkpoint model/policies/78dog_seven_terrain_supermimic.pt --csv /tmp/78dog_seven_eval.csv
 ```
+
+## 限高架整机净空专项
+
+这次单独训练了限高架策略，采用低位机头外壳、URDF 腿轴行程和 48 V 电机限矩。每 20 ms 给出 12 轴关节目标和 4 路轮速。策略直接读取仿真中的整机外形和框架位置。前后腿的低姿目标分别参与搜索，两侧共享镜像参数。收腿方向只作为轨迹诊断。此项训练使用独立权重。[冻结权重](../model/policies/78dog_gantry_clearance_supermimic.pt?raw=1) · [逐次验收 CSV](../artifacts/csv/78dog限高架_SuperMimic整机净空_六起点冻结验收_20261206_0044.csv)
+
+梁底离地 290 mm。只要整机的前后范围与框架通道重叠，每个 2 ms 物理步都要求整机最高点低于梁底、左右外缘在立柱内沿以内，并单独统计与所有横梁和立柱的实际接触。外形包括 CAD 网格、轮子和机头外壳。整机最高点可能落在横梁水平投影以外，净空越界与实际接触分别记录。整机出框要求车尾越过出口平面。起身停稳要求从架外连续 1 s 保持四轮承重、站姿关节误差小于 0.16 rad、机身线速度小于 0.02 m/s、角速度小于 0.06 rad/s。
+
+以先前的专项权重为起点，先在三个训练位姿下搜索三代，每代 12 组参数。随后以当前策略采集两轮各 4,000 个 MuJoCo 状态转移，在 GPU 上拟合 SuperMimic 世界模型并优化策略。训练损失使用 8 mm 净空与侧距余量，另计出框后的站姿误差和运动速度。冻结策略在六组起点实测如下。
+
+| 起始 x (m) | 横移 (mm) | 偏航 (rad) | 最小顶部净空 (mm) | 最小侧距 (mm) | 架体接触 | 整机出框 (s) |
+|---:|---:|---:|---:|---:|---|---:|
+| −0.30 | 0 | 0 | −4.7 | 35.5 | 入口梁 | 12.738 |
+| −0.30 | −15 | 0.020 | −8.2 | 3.4 | 入口梁 | 13.220 |
+| −0.30 | 15 | −0.020 | −8.1 | 5.0 | 入口梁 | 12.862 |
+| −0.35 | −30 | 0.035 | 10.1 | −7.6 | 无 | 12.294 |
+| −0.35 | 30 | −0.035 | −4.6 | 40.4 | 入口梁 | 12.834 |
+| −0.05 | 0 | 0 | −5.4 | 17.7 | 入口梁 | 12.048 |
+
+六次均曾整机出框，五次碰到入口梁，一次在保持顶部净空时超出通道侧界。23 s 内六次均未达到连续站稳条件。中心线试跑入架前整机最高点约 294.7 mm，仍收到向前的轮速指令。此前的向内收腿试跑还记录到同侧前后小腿相互接触，回站时前大腿顶到机身。训练损失中的边界惩罚尚不足以使当前策略在这组起点上可靠通过。
+
+使用上节的 Python 环境复核冻结权重。
+
+```bash
+"$runner" script/train_gantry_clearance.py evaluate \
+  --checkpoint model/policies/78dog_gantry_clearance_supermimic.pt \
+  --csv /tmp/78dog_gantry_clearance_eval.csv
+```
