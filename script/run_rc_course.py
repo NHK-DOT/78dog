@@ -56,8 +56,9 @@ class CourseRobot(RemoteRobot):
 
 
 class Route:
-    def __init__(self, name="slalom"):
+    def __init__(self, name="slalom", *, final_radius=0.16):
         self.name = name
+        self.final_radius = final_radius
         self.points = RAMP_WAYPOINTS if name == "ramp" else WAYPOINTS
         self.index = 0
         self.distance = 0.0
@@ -73,7 +74,8 @@ class Route:
             return np.zeros(4)
         delta = self.points[self.index] - xy
         distance = np.linalg.norm(delta)
-        if distance < 0.16:
+        radius = self.final_radius if self.index == len(self.points) - 1 else 0.16
+        if distance < radius:
             self.index += 1
             if self.index == len(self.points):
                 self.arrival = t
