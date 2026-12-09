@@ -60,7 +60,8 @@ class JumpDemo(Demo):
             else:
                 raise ValueError(f"Unreachable wheel extension for {leg}: {extension} m")
             angles = state.qpos[model.jnt_qposadr[joints]]
-            if np.any((angles < model.jnt_range[joints, 0]) | (angles > model.jnt_range[joints, 1])):
+            outside = (angles < model.jnt_range[joints, 0]) | (angles > model.jnt_range[joints, 1])
+            if np.any(model.jnt_limited[joints] & outside):
                 raise ValueError(f"Wheel extension exceeds the joint range for {leg}")
         return state.qpos[self.leg_positions]
 

@@ -32,7 +32,6 @@ from isaac_rc_field import build_field
 from isaac_rolling_asset import LINK_NAMES, prepare
 from remote_control import FULL_SCALE, RemoteRobot
 from remote_trace import export_trace
-from run_mujoco_demo import DEMO_KNEE_LIMIT_DEG
 from run_mujoco_remote import pad_axes
 from run_rc_course import Route, motion, result, start_pose
 
@@ -53,7 +52,7 @@ class PhysXDog:
         self.phys_names = [LINK_NAMES[n.removesuffix("_joint")] for n in self.names]
         self.positions, self.dofs = m.jnt_qposadr[joint_ids], m.jnt_dofadr[joint_ids]
         stance = dict(zip(self.phys_names, map(float, c.home_qpos[self.positions])))
-        urdf, height = prepare(cache, stance, np.deg2rad(DEMO_KNEE_LIMIT_DEG))
+        urdf, height = prepare(cache, stance)
         xy, orientation = start_pose("slalom" if args.check_actions else args.route)
         drive = sim.UrdfConverterCfg.JointDriveCfg(
             target_type="none",

@@ -1,7 +1,7 @@
 {
   "status": "ok",
   "coordinate_schema_version": 3,
-  "coordinate_frame": "z_up_x_forward",
+  "coordinate_frame": "z_up_y_forward",
   "rotation_convention": "Rz(yaw) * Ry(pitch) * Rx(roll)",
   "rpy_unit": "radian",
   "warnings": [],

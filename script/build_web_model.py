@@ -104,9 +104,10 @@ def main():
     (OUT / "robot.mjb.gz").write_bytes(gzip.compress(buffer.tobytes(), mtime=0))
     config = {key: getattr(r, key) for key in (
         "home_qpos", "leg_dofs", "leg_positions", "leg_index", "wheel_dofs", "wheel_bodies",
-        "chassis", "leg_targets", "feet", "radius", "inverse_jac", "leg_limits", "stance_torque",
+        "chassis", "leg_targets", "feet", "radius", "inverse_jac", "stance_torque",
         "home_load", "wheel_load", "crouched", "extended", "flight_pose", "landing_pose")}
     config.update(
+        leg_limits=[bounds.tolist() if np.isfinite(bounds).all() else None for bounds in r.leg_limits],
         layout=render_meshes(r.model), dt=model.opt.timestep, full=FULL_SCALE, slew=SLEW_RATE,
         gait_period=GAIT_PERIOD, ground=model.geom("ground").id,
         wheel_geoms=np.flatnonzero(np.isin(model.geom_bodyid, r.wheel_bodies)),

@@ -77,8 +77,9 @@ def prepare(directory, stance=STANCE, knee_limit=None):
         if name.endswith("_wheel"):
             joint.set("type", "continuous")
             for k in ("lower", "upper"):
-                joint.find("limit").attrib.pop(k)
+                joint.find("limit").attrib.pop(k, None)
         elif knee_limit is not None and name.endswith("_knee"):
+            joint.set("type", "revolute")
             joint.find("limit").set("lower", str(-knee_limit))
             joint.find("limit").set("upper", str(knee_limit))
         rotation = np.eye(4)

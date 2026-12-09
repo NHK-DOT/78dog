@@ -2,7 +2,7 @@
   "job_id": "local_mx0fqfqv_3enpkb",
   "source_file": "狗定稿.STEP",
   "coordinate_schema_version": 3,
-  "coordinate_frame": "z_up_x_forward",
+  "coordinate_frame": "z_up_y_forward",
   "parts": [
     {
       "part_id": "part_001",

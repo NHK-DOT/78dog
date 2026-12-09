@@ -31,6 +31,9 @@ def main() -> None:
             geom.group = 3
 
     chassis = spec.body("机身")
+    # Output-shaft equivalent rotor inertia in kg m², before adding the free base.
+    for joint in spec.joints:
+        joint.armature = 0.0005 if joint.name.endswith("轮_joint") else 0.0072
     chassis.add_freejoint(name="base_free")
     chassis.pos[2] += 0.01 - min(lowest_z)
     spec.worldbody.add_geom(

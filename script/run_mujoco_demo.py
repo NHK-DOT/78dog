@@ -21,7 +21,7 @@ DEMO_LEG_EFFORT_LIMIT = 26.0
 WHEEL_SPEED = 2.15
 UPPER_LEG_SLOPE_DEG = 36.0
 KNEE_OPENING_DEG = 75.0
-DEMO_KNEE_LIMIT_DEG = 125.0
+STANCE_SEARCH_MAX_DEG = 125.0
 LEGS = (("左前", 1), ("右前", 1), ("左后", -1), ("右后", -1))
 TREAD_CENTER_Z = {"左前轮": 0.057, "右前轮": -0.040, "左后轮": 0.040, "右后轮": -0.057}
 
@@ -59,8 +59,6 @@ class Demo:
         if len(wheel_joints) != 4 or len(leg_joints) != 12:
             raise ValueError("Expected four wheel joints and twelve leg joints")
 
-        # Permit complete wheel turns for this rolling demonstration only.
-        self.model.jnt_limited[wheel_joints] = 0
         self.wheel_dofs = self.model.jnt_dofadr[wheel_joints]
         self.leg_dofs = self.model.jnt_dofadr[leg_joints]
         self.leg_positions = self.model.jnt_qposadr[leg_joints]
@@ -104,11 +102,10 @@ class Demo:
         directions = np.array([direction for _, direction in LEGS])
         thighs = [model.joint(f"{leg}大腿_joint").id for leg, _ in LEGS]
         knees = [model.joint(f"{leg}小腿_joint").id for leg, _ in LEGS]
-        model.jnt_range[knees] = np.deg2rad([-DEMO_KNEE_LIMIT_DEG, DEMO_KNEE_LIMIT_DEG])
         data.qpos[model.jnt_qposadr[thighs]] = directions * np.deg2rad(90.0 - UPPER_LEG_SLOPE_DEG)
 
         lower = np.full(len(LEGS), 90.0)
-        upper = np.full(len(LEGS), DEMO_KNEE_LIMIT_DEG)
+        upper = np.full(len(LEGS), STANCE_SEARCH_MAX_DEG)
         for _ in range(18):
             bend = (lower + upper) / 2
             data.qpos[model.jnt_qposadr[knees]] = -directions * np.deg2rad(bend)

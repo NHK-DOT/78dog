@@ -122,7 +122,8 @@ export class Robot {
       for (let j = 0; j < 3; j++) {
         const i = c.leg_index[k][j], dof = c.leg_dofs[i], inv = c.inverse_jac[k][j];
         const offset = inv[0]*dx + inv[2]*dz;
-        const target = clamp(c.leg_targets[i]+offset, ...c.leg_limits[i]);
+        const desired = c.leg_targets[i] + offset;
+        const target = c.leg_limits[i] ? clamp(desired, ...c.leg_limits[i]) : desired;
         const torque = c.stance_torque[i] + 360*(target-q[c.leg_positions[i]]) - 9*vel[dof]
           + 8*(offset-this.offsets[i])/c.dt + active*sine*c.home_load[i];
         force[dof] = motorTorque(torque, vel[dof], c.drive, c.brake);

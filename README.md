@@ -4,7 +4,7 @@
   <img src="artifacts/png/整机CAD_定稿外观_20261201_0107.png" alt="78dog 四轮腿机器人整机 CAD 图" width="480">
 </p>
 
-四轮以 75° 膝角贴地滚动，也能一起蹬地起跳。在 48 V 的 MuJoCo 仿真中，四轮同时腾空 **0.244 秒**，最低轮缘离地 **8.01 厘米**。
+现行模型按 32.760 kg 装机质量标定，小腿 0.860 kg，大腿、小腿和车轮均可连续旋转。48 V 的 MuJoCo 起跳检查中，四轮同时腾空 **0.258 秒**，最低轮缘离地 **8.6 厘米**。下方视频和七项障碍回放摄于 38.292 kg 版。[模型参数与动作接口](docs/MODEL.md)
 
 | 原地跳跃 | 75° 平滑滚动 | 823.7 rpm 前行 |
 | :---: | :---: | :---: |
@@ -12,7 +12,7 @@
 
 ## 七项障碍回放
 
-现行 78dog 的七项独立 MuJoCo 试跑。视频按原速播放，左上角为仿真时间；轨迹记录机身和 16 个关节的位姿。
+38.292 kg 版的七项独立 MuJoCo 试跑。视频按原速播放，左上角为仿真时间；轨迹记录机身和 16 个关节的位姿。
 
 | 障碍 | GIF 预览 | MP4 · 25 fps | CSV · 50 Hz |
 |---|---|---|---|
@@ -34,7 +34,7 @@
 
 [2027 足式机器人挑战赛规则 V2.0](docs/RC2027_RULES_V2.md) · [组委会规则 PDF](artifacts/pdf/RC2027足式机器人_V2.0_比赛规则原文_20261029_1525.pdf) · [障碍场 XML](model/courses/Robocon2027.xml)
 
-[在线遥控演示](https://nhk-dot.github.io/78dog/) · [RC 2027 八障坐标](docs/RC.md#八障坐标) · [MID-360S 参考扫描与 D435i 高程图](docs/RC_PERCEPTION.md) · [CAD图纸](cad/最终狗定稿/) · [下载 URDF 和网格](artifacts/zip/四轮机器人_48V腿34.4Nm轮9Nm_网格修复_20261130_2345.zip?raw=1) · [物料清单（BOM）](docs/bom17000元/) · [功率报告](artifacts/pdf/功率报告_48V跳跃8.01cm与75度前行_含历史对照_20261201_0006.pdf) · [键盘与手柄遥控](docs/REMOTE.md) · [模型参数与重建](docs/MODEL.md) · [归档规则](AGENTS.md) · [历史版本](old/README.md)
+[在线遥控演示](https://nhk-dot.github.io/78dog/) · [RC 2027 八障坐标](docs/RC.md#八障坐标) · [MID-360S 参考扫描与 D435i 高程图](docs/RC_PERCEPTION.md) · [CAD图纸](cad/最终狗定稿/) · [下载 URDF 和网格](artifacts/zip/78dog_32.760kg小腿0.86kg连续关节_URDF与场景_20261209_2151.zip?raw=1) · [物料清单（BOM）](docs/bom17000元/) · [功率报告](artifacts/pdf/功率报告_48V跳跃8.01cm与75度前行_含历史对照_20261201_0006.pdf) · [键盘与手柄遥控](docs/REMOTE.md) · [模型参数与重建](docs/MODEL.md) · [归档规则](AGENTS.md) · [历史版本](old/README.md)
 
 打开 CAD 装配文件 `狗定稿.STEP`。
 

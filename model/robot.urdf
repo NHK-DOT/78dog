@@ -1,10 +1,10 @@
 <?xml version='1.0' encoding='utf-8'?>
-<robot name="generated_robot">
+<robot name="78dog">
   <link name="机身">
     <inertial>
       <origin xyz="2.5411923e-05 4.4216673e-05 -0.01992591" rpy="0 0 0" />
-      <mass value="14" />
-      <inertia ixx="0.13796537" iyy="0.052715647" izz="0.15620172" ixy="-0.00049897983" ixz="-4.8120732e-05" iyz="0.00098691761" />
+      <mass value="10.8" />
+      <inertia ixx="0.205038183668" iyy="0.078343721412" izz="0.232140260666" ixy="-0.000741562306761" ixz="-7.1514956877e-05" iyz="0.00146671439496" />
     </inertial>
     <visual>
       <origin xyz="-0.09811458 -0.48125451 0.034520241" rpy="0 0 0" />
@@ -3886,8 +3886,8 @@
   <link name="左前髋">
     <inertial>
       <origin xyz="-0.0010046409 0.00014336278 0.034743673" rpy="0 0 0" />
-      <mass value="0.835" />
-      <inertia ixx="0.0011678784" iyy="0.0010316217" izz="0.0006731564" ixy="3.7583323e-06" ixz="1.9759552e-05" iyz="-2.2456422e-06" />
+      <mass value="1.08" />
+      <inertia ixx="0.0018804836144" iyy="0.00166108706447" izz="0.00108389673114" ixy="6.05155665832e-06" ixz="3.18162522433e-05" iyz="-3.61586733765e-06" />
     </inertial>
     <visual>
       <origin xyz="-0.010614583 -0.03452024 -0.69775449" rpy="1.5707963 0 0" />
@@ -4481,8 +4481,8 @@
   <link name="左前大腿">
     <inertial>
       <origin xyz="-5.3828893e-05 0.096003325 0.067638858" rpy="0 0 0" />
-      <mass value="1.9" />
-      <inertia ixx="0.0139561" iyy="0.0012104893" izz="0.013844103" ixy="-3.4723837e-06" ixz="-2.4378911e-06" iyz="-0.0011090787" />
+      <mass value="1.45" />
+      <inertia ixx="0.0170645615989" iyy="0.00148010326844" izz="0.0169276193511" ixy="-4.24579255979e-06" ixz="-2.98088598157e-06" iyz="-0.0013561053442" />
     </inertial>
     <visual>
       <origin xyz="-0.76210742 -0.035305927 -0.010289677" rpy="0 1.5707963 -1.5707963" />
@@ -4764,8 +4764,8 @@
   <link name="左前小腿">
     <inertial>
       <origin xyz="0.0021835699 0.14188536 0.02873111" rpy="0 0 0" />
-      <mass value="1.238" />
-      <inertia ixx="0.0045796857" iyy="0.00018331306" izz="0.0046858763" ixy="0.00017580501" ixz="-1.4941643e-06" iyz="1.5661963e-05" />
+      <mass value="0.86" />
+      <inertia ixx="0.010762261395" iyy="0.000430785691" izz="0.011011809305" ixy="0.0004131417735" ixz="-3.511286105e-06" iyz="3.680561305e-05" />
     </inertial>
     <visual>
       <origin xyz="-0.76210742 -0.26430593 -0.10658968" rpy="0 1.5707963 -1.5707963" />
@@ -5180,7 +5180,7 @@
     <inertial>
       <origin xyz="6.301752e-06 -4.0408578e-06 0.054497012" rpy="0 0 0" />
       <mass value="2.1" />
-      <inertia ixx="0.0010625853" iyy="0.0010628825" izz="0.0017152946" ixy="1.0908377e-07" ixz="-1.3043349e-07" iyz="1.1830722e-07" />
+      <inertia ixx="0.0026324814556" iyy="0.00263321774801" izz="0.00424952352098" ixy="2.70247481903e-07" ixz="-3.23139933909e-07" iyz="2.93097940197e-07" />
     </inertial>
     <visual>
       <origin xyz="-0.72418209 -0.54534382 -0.12618968" rpy="0 1.5707963 -1.5707963" />
@@ -5198,8 +5198,8 @@
   <link name="右前髋">
     <inertial>
       <origin xyz="0.00038625817 -0.00022840335 0.035562962" rpy="0 0 0" />
-      <mass value="0.835" />
-      <inertia ixx="0.0011368288" iyy="0.00099993341" izz="0.00064774782" ixy="4.1054004e-06" ixz="-3.3646837e-05" iyz="3.3637575e-07" />
+      <mass value="1.08" />
+      <inertia ixx="0.00187525301541" iyy="0.00164943757786" izz="0.00106849074608" ixy="6.77205264291e-06" ixz="-5.55020532057e-05" iyz="5.54867750975e-07" />
     </inertial>
     <visual>
       <origin xyz="-0.18561458 -0.03452024 -0.69775449" rpy="1.5707963 0 0" />
@@ -5733,8 +5733,8 @@
   <link name="右前大腿">
     <inertial>
       <origin xyz="-7.6738166e-05 0.096098694 -0.067643523" rpy="0 0 0" />
-      <mass value="1.9" />
-      <inertia ixx="0.013947816" iyy="0.0012089961" izz="0.013834117" ixy="-7.867854e-06" ixz="3.8889871e-06" iyz="0.0011058587" />
+      <mass value="1.45" />
+      <inertia ixx="0.0170485079047" iyy="0.00147776394295" izz="0.0169095328638" ixy="-9.6169300708e-06" ixz="4.75353469789e-06" iyz="0.00135169841561" />
     </inertial>
     <visual>
       <origin xyz="-0.76210742 -0.033734553 0.20651884" rpy="0 1.5707963 -1.5707963" />
@@ -6028,8 +6028,8 @@
   <link name="右前小腿">
     <inertial>
       <origin xyz="0.0021424975 0.14155025 -0.028527911" rpy="0 0 0" />
-      <mass value="1.238" />
-      <inertia ixx="0.0045609285" iyy="0.00018273681" izz="0.004667102" ixy="0.00017761709" ixz="6.2953813e-07" iyz="-1.8607341e-05" />
+      <mass value="0.86" />
+      <inertia ixx="0.010718181975" iyy="0.0004294315035" izz="0.0109676897" ixy="0.0004174001615" ixz="1.4794146055e-06" iyz="-4.372725135e-05" />
     </inertial>
     <visual>
       <origin xyz="-0.76210742 -0.26273455 0.30281884" rpy="0 1.5707963 -1.5707963" />
@@ -6396,7 +6396,7 @@
     <inertial>
       <origin xyz="-0.0014550999 -0.00084775493 -0.037497162" rpy="0 0 0" />
       <mass value="2.1" />
-      <inertia ixx="0.0010626899" iyy="0.0010629522" izz="0.0017154405" ixy="1.0433469e-07" ixz="1.3019128e-07" iyz="-1.1755401e-07" />
+      <inertia ixx="0.00263263666583" iyy="0.00263328647025" izz="0.00424971721134" ixy="2.58471761529e-07" ixz="3.2252714296e-07" iyz="-2.91220418055e-07" />
     </inertial>
     <visual>
       <origin xyz="-0.72564351 -0.5446162 0.33941884" rpy="0 1.5707963 -1.5707963" />
@@ -6414,8 +6414,8 @@
   <link name="左后髋">
     <inertial>
       <origin xyz="-0.0010610255 -0.00014836851 -0.030015314" rpy="0 0 0" />
-      <mass value="0.835" />
-      <inertia ixx="0.0011003782" iyy="0.00096223879" izz="0.00061683858" ixy="-3.9139954e-06" ixz="-1.8491426e-05" iyz="-2.1339887e-06" />
+      <mass value="1.08" />
+      <inertia ixx="0.00186546882561" iyy="0.0016312813772" izz="0.00104572513471" ixy="-6.63538808956e-06" ixz="-3.1348475228e-05" iyz="-3.61774651121e-06" />
     </inertial>
     <visual>
       <origin xyz="-0.010614583 -0.03452024 -0.25825449" rpy="1.5707963 0 0" />
@@ -6505,8 +6505,8 @@
   <link name="左后大腿">
     <inertial>
       <origin xyz="1.2449653e-05 0.096089744 0.067643458" rpy="0 0 0" />
-      <mass value="1.9" />
-      <inertia ixx="0.013949793" iyy="0.00120917" izz="0.013836251" ixy="2.2017594e-06" ixz="-1.5697791e-06" iyz="-0.0011086185" />
+      <mass value="1.45" />
+      <inertia ixx="0.0170509114191" iyy="0.00147797537646" izz="0.016912128386" ixy="2.69122305224e-06" ixz="-1.91874993283e-06" iyz="-0.00135507070543" />
     </inertial>
     <visual>
       <origin xyz="-0.20040157 -0.033734553 -0.010289677" rpy="0 1.5707963 -1.5707963" />
@@ -6800,8 +6800,8 @@
   <link name="左后小腿">
     <inertial>
       <origin xyz="-0.0022044849 0.14199855 0.028714737" rpy="0 0 0" />
-      <mass value="1.238" />
-      <inertia ixx="0.0045805547" iyy="0.00018332116" izz="0.0046867448" ixy="-0.00017562156" ixz="1.3555137e-06" iyz="1.6644397e-05" />
+      <mass value="0.86" />
+      <inertia ixx="0.010764303545" iyy="0.000430804726" izz="0.01101385028" ixy="-0.000412710666" ixz="3.185457195e-06" iyz="3.911433295e-05" />
     </inertial>
     <visual>
       <origin xyz="-0.20040157 -0.26273455 -0.10658968" rpy="0 1.5707963 -1.5707963" />
@@ -7192,7 +7192,7 @@
     <inertial>
       <origin xyz="0.0014550999 -0.00084775423 0.037497166" rpy="0 0 0" />
       <mass value="2.1" />
-      <inertia ixx="0.0010626898" iyy="0.0010629519" izz="0.0017154402" ixy="-1.0429825e-07" ixz="1.302005e-07" iyz="1.1755501e-07" />
+      <inertia ixx="0.00263263668916" iyy="0.00263328599818" izz="0.0042497169057" ixy="-2.58381514121e-07" ixz="3.2255001718e-07" iyz="2.91222925373e-07" />
     </inertial>
     <visual>
       <origin xyz="-0.23686548 -0.5446162 -0.14318968" rpy="0 1.5707963 -1.5707963" />
@@ -7210,8 +7210,8 @@
   <link name="右后髋">
     <inertial>
       <origin xyz="0.001087298 0.0001555417 -0.029994985" rpy="0 0 0" />
-      <mass value="0.835" />
-      <inertia ixx="0.0011009662" iyy="0.00096346192" izz="0.00061774861" ixy="-4.1041127e-06" ixz="1.7903347e-05" iyz="1.9703295e-06" />
+      <mass value="1.08" />
+      <inertia ixx="0.00186540544895" iyy="0.00163242714937" izz="0.00104667302518" ixy="-6.95374135343e-06" ixz="3.0334265528e-05" iyz="3.33839802305e-06" />
     </inertial>
     <visual>
       <origin xyz="-0.18561458 -0.03452024 -0.25825449" rpy="1.5707963 0 0" />
@@ -7385,8 +7385,8 @@
   <link name="右后大腿">
     <inertial>
       <origin xyz="-8.8225581e-05 0.09611124 -0.06764139" rpy="0 0 0" />
-      <mass value="1.9" />
-      <inertia ixx="0.013940713" iyy="0.0012080881" izz="0.013826215" ixy="-1.1013568e-05" ixz="4.697442e-06" iyz="0.0011064801" />
+      <mass value="1.45" />
+      <inertia ixx="0.017043657909" iyy="0.00147698616996" izz="0.0169036747716" ixy="-1.34649845635e-05" ixz="5.74300571968e-06" iyz="0.00135276210819" />
     </inertial>
     <visual>
       <origin xyz="-0.20040157 -0.035305927 0.20651884" rpy="0 1.5707963 -1.5707963" />
@@ -7680,8 +7680,8 @@
   <link name="右后小腿">
     <inertial>
       <origin xyz="-0.0021928036 0.14124665 -0.028527489" rpy="0 0 0" />
-      <mass value="1.238" />
-      <inertia ixx="0.0046210185" iyy="0.00018480507" izz="0.0047262814" ixy="-0.00017501656" ixz="-1.2216658e-06" iyz="-1.2019704e-05" />
+      <mass value="0.86" />
+      <inertia ixx="0.010859393475" iyy="0.0004342919145" izz="0.01110676129" ixy="-0.000411288916" ixz="-2.87091463e-06" iyz="-2.82463044e-05" />
     </inertial>
     <visual>
       <origin xyz="-0.20040157 -0.26430593 0.30281884" rpy="0 1.5707963 -1.5707963" />
@@ -8084,7 +8084,7 @@
     <inertial>
       <origin xyz="-6.3012941e-06 -4.0414028e-06 -0.054497007" rpy="0 0 0" />
       <mass value="2.1" />
-      <inertia ixx="0.0010625855" iyy="0.0010628825" izz="0.0017152947" ixy="-1.0910553e-07" ixz="-1.3042179e-07" iyz="-1.1831325e-07" />
+      <inertia ixx="0.00263248181423" iyy="0.00263321761111" izz="0.00424952354779" ixy="-2.70301376743e-07" ixz="-3.23110931171e-07" iyz="-2.93112863866e-07" />
     </inertial>
     <visual>
       <origin xyz="-0.2383269 -0.54534382 0.32241884" rpy="0 1.5707963 -1.5707963" />
@@ -8104,127 +8104,127 @@
     <parent link="机身" />
     <child link="左前髋" />
     <axis xyz="0 0 1" />
-    <dynamics damping="0" friction="0" />
-    <limit lower="-1.57" upper="1.57" effort="34.4" velocity="43.36" />
+    <dynamics damping="0.05" friction="0" />
+    <limit lower="-0.13962634016" upper="3.66519142919" effort="34.4" velocity="43.36" />
   </joint>
-  <joint name="左前大腿_joint" type="revolute">
+  <joint name="左前大腿_joint" type="continuous">
     <origin xyz="-0.02090426 0.00078568694 0.064352929" rpy="0 -1.5707963 0" />
     <parent link="左前髋" />
     <child link="左前大腿" />
     <axis xyz="0 0 1" />
-    <dynamics damping="0" friction="0" />
-    <limit lower="-1.57" upper="1.57" effort="34.4" velocity="43.36" />
+    <dynamics damping="0.05" friction="0" />
+    <limit effort="34.4" velocity="43.36" />
   </joint>
-  <joint name="左前小腿_joint" type="revolute">
+  <joint name="左前小腿_joint" type="continuous">
     <origin xyz="0 0.229 0.0963" rpy="0 0 0" />
     <parent link="左前大腿" />
     <child link="左前小腿" />
     <axis xyz="0 0 1" />
-    <dynamics damping="0" friction="0" />
-    <limit lower="-1.57" upper="1.57" effort="34.4" velocity="43.36" />
+    <dynamics damping="0.05" friction="0" />
+    <limit effort="34.4" velocity="43.36" />
   </joint>
-  <joint name="左前轮_joint" type="revolute">
+  <joint name="左前轮_joint" type="continuous">
     <origin xyz="-0.037925337 0.2810379 0.0196" rpy="0 0 0" />
     <parent link="左前小腿" />
     <child link="左前轮" />
     <axis xyz="0 0 1" />
-    <dynamics damping="0" friction="0" />
-    <limit lower="-1.57" upper="1.57" effort="9.0" velocity="124.09291" />
+    <dynamics damping="0.01" friction="0" />
+    <limit effort="9.0" velocity="124.09291" />
   </joint>
   <joint name="右前髋_joint" type="revolute">
     <origin xyz="0.087500003 0.21649999 1.065e-09" rpy="-1.5707963 0 0" />
     <parent link="机身" />
     <child link="右前髋" />
     <axis xyz="0 0 1" />
-    <dynamics damping="0" friction="0" />
-    <limit lower="-1.57" upper="1.57" effort="34.4" velocity="43.36" />
+    <dynamics damping="0.05" friction="0" />
+    <limit lower="-3.66519142919" upper="0.13962634016" effort="34.4" velocity="43.36" />
   </joint>
-  <joint name="右前大腿_joint" type="revolute">
+  <joint name="右前大腿_joint" type="continuous">
     <origin xyz="0.02090426 -0.00078568694 0.064352929" rpy="0 -1.5707963 0" />
     <parent link="右前髋" />
     <child link="右前大腿" />
     <axis xyz="0 0 1" />
-    <dynamics damping="0" friction="0" />
-    <limit lower="-1.57" upper="1.57" effort="34.4" velocity="43.36" />
+    <dynamics damping="0.05" friction="0" />
+    <limit effort="34.4" velocity="43.36" />
   </joint>
-  <joint name="右前小腿_joint" type="revolute">
+  <joint name="右前小腿_joint" type="continuous">
     <origin xyz="0 0.229 -0.0963" rpy="0 0 0" />
     <parent link="右前大腿" />
     <child link="右前小腿" />
     <axis xyz="0 0 1" />
-    <dynamics damping="0" friction="0" />
-    <limit lower="-1.57" upper="1.57" effort="34.4" velocity="43.36" />
+    <dynamics damping="0.05" friction="0" />
+    <limit effort="34.4" velocity="43.36" />
   </joint>
-  <joint name="右前轮_joint" type="revolute">
+  <joint name="右前轮_joint" type="continuous">
     <origin xyz="-0.036463919 0.28188165 -0.0366" rpy="0 0 0" />
     <parent link="右前小腿" />
     <child link="右前轮" />
     <axis xyz="0 0 1" />
-    <dynamics damping="0" friction="0" />
-    <limit lower="-1.57" upper="1.57" effort="9.0" velocity="124.09291" />
+    <dynamics damping="0.01" friction="0" />
+    <limit effort="9.0" velocity="124.09291" />
   </joint>
   <joint name="左后髋_joint" type="revolute">
     <origin xyz="-0.087499997 -0.22300001 1.065e-09" rpy="-1.5707963 0 0" />
     <parent link="机身" />
     <child link="左后髋" />
     <axis xyz="0 0 1" />
-    <dynamics damping="0" friction="0" />
-    <limit lower="-1.57" upper="1.57" effort="34.4" velocity="43.36" />
+    <dynamics damping="0.05" friction="0" />
+    <limit lower="-0.13962634016" upper="3.66519142919" effort="34.4" velocity="43.36" />
   </joint>
-  <joint name="左后大腿_joint" type="revolute">
+  <joint name="左后大腿_joint" type="continuous">
     <origin xyz="-0.02090426 -0.00078568694 -0.057852929" rpy="0 -1.5707963 0" />
     <parent link="左后髋" />
     <child link="左后大腿" />
     <axis xyz="0 0 1" />
-    <dynamics damping="0" friction="0" />
-    <limit lower="-1.57" upper="1.57" effort="34.4" velocity="43.36" />
+    <dynamics damping="0.05" friction="0" />
+    <limit effort="34.4" velocity="43.36" />
   </joint>
-  <joint name="左后小腿_joint" type="revolute">
+  <joint name="左后小腿_joint" type="continuous">
     <origin xyz="0 0.229 0.0963" rpy="0 0 0" />
     <parent link="左后大腿" />
     <child link="左后小腿" />
     <axis xyz="0 0 1" />
-    <dynamics damping="0" friction="0" />
-    <limit lower="-1.57" upper="1.57" effort="34.4" velocity="43.36" />
+    <dynamics damping="0.05" friction="0" />
+    <limit effort="34.4" velocity="43.36" />
   </joint>
-  <joint name="左后轮_joint" type="revolute">
+  <joint name="左后轮_joint" type="continuous">
     <origin xyz="0.036463919 0.28188165 0.0366" rpy="0 0 0" />
     <parent link="左后小腿" />
     <child link="左后轮" />
     <axis xyz="0 0 1" />
-    <dynamics damping="0" friction="0" />
-    <limit lower="-1.57" upper="1.57" effort="9.0" velocity="124.09291" />
+    <dynamics damping="0.01" friction="0" />
+    <limit effort="9.0" velocity="124.09291" />
   </joint>
   <joint name="右后髋_joint" type="revolute">
     <origin xyz="0.087500003 -0.22300001 1.065e-09" rpy="-1.5707963 0 0" />
     <parent link="机身" />
     <child link="右后髋" />
     <axis xyz="0 0 1" />
-    <dynamics damping="0" friction="0" />
-    <limit lower="-1.57" upper="1.57" effort="34.4" velocity="43.36" />
+    <dynamics damping="0.05" friction="0" />
+    <limit lower="-3.66519142919" upper="0.13962634016" effort="34.4" velocity="43.36" />
   </joint>
-  <joint name="右后大腿_joint" type="revolute">
+  <joint name="右后大腿_joint" type="continuous">
     <origin xyz="0.02090426 0.00078568694 -0.057852929" rpy="0 -1.5707963 0" />
     <parent link="右后髋" />
     <child link="右后大腿" />
     <axis xyz="0 0 1" />
-    <dynamics damping="0" friction="0" />
-    <limit lower="-1.57" upper="1.57" effort="34.4" velocity="43.36" />
+    <dynamics damping="0.05" friction="0" />
+    <limit effort="34.4" velocity="43.36" />
   </joint>
-  <joint name="右后小腿_joint" type="revolute">
+  <joint name="右后小腿_joint" type="continuous">
     <origin xyz="0 0.229 -0.0963" rpy="0 0 0" />
     <parent link="右后大腿" />
     <child link="右后小腿" />
     <axis xyz="0 0 1" />
-    <dynamics damping="0" friction="0" />
-    <limit lower="-1.57" upper="1.57" effort="34.4" velocity="43.36" />
+    <dynamics damping="0.05" friction="0" />
+    <limit effort="34.4" velocity="43.36" />
   </joint>
-  <joint name="右后轮_joint" type="revolute">
+  <joint name="右后轮_joint" type="continuous">
     <origin xyz="0.037925337 0.2810379 -0.0196" rpy="0 0 0" />
     <parent link="右后小腿" />
     <child link="右后轮" />
     <axis xyz="0 0 1" />
-    <dynamics damping="0" friction="0" />
-    <limit lower="-1.57" upper="1.57" effort="9.0" velocity="124.09291" />
+    <dynamics damping="0.01" friction="0" />
+    <limit effort="9.0" velocity="124.09291" />
   </joint>
 </robot>

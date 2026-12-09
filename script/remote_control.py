@@ -12,6 +12,7 @@ from run_mujoco_jump import CROUCH_START, JumpDemo
 FULL_SCALE = np.array([1.50, 0.12, 0.48, np.deg2rad(8)])
 SLEW_RATE = np.array([1.0, 0.26, 1.1, 0.32])
 GAIT_PERIOD = 0.64
+ACTION_SCALE_LEG = 1.45
 
 
 class RemoteRobot(JumpDemo):
@@ -30,7 +31,33 @@ class RemoteRobot(JumpDemo):
             self.inverse_jac.append(np.linalg.inv(self.jac[:, self.leg_dofs[indices]]))
         self.inverse_jac = np.array(self.inverse_jac)
         self.home_load = self.stance_torque - self.data.qfrc_bias[self.leg_dofs]
-        self.leg_limits = m.jnt_range[m.dof_jntid[self.leg_dofs]]
+        leg_joints = m.dof_jntid[self.leg_dofs]
+        self.leg_limits = m.jnt_range[leg_joints].copy()
+        self.leg_limits[~m.jnt_limited[leg_joints].astype(bool)] = [-np.inf, np.inf]
+
+    def policy_leg_targets(self, action):
+        """Map 12 CAD-axis policy actions to targets relative to URDF zero, in radians."""
+        action = np.asarray(action, dtype=float)
+        if action.shape != (12,) or not np.isfinite(action).all():
+            raise ValueError("Expected 12 finite leg actions")
+        # The policy command span is independent of the physical joint stops.
+        extent = np.deg2rad(125)
+        targets = np.clip(ACTION_SCALE_LEG * action, -extent, extent)
+        return np.clip(targets, self.leg_limits[:, 0], self.leg_limits[:, 1])
+
+    def step_policy(self, leg_action, wheel_velocity):
+        """Advance one physics step with CAD-axis leg actions and wheel targets in rad/s."""
+        targets = self.policy_leg_targets(leg_action)
+        wheel_velocity = np.asarray(wheel_velocity, dtype=float)
+        if wheel_velocity.shape != (4,) or not np.isfinite(wheel_velocity).all():
+            raise ValueError("Expected four finite wheel velocities")
+        data = self.data
+        leg_speed = data.qvel[self.leg_dofs]
+        leg_torque = self.stance_torque + 360 * (targets - data.qpos[self.leg_positions]) - 9 * leg_speed
+        data.qfrc_applied[self.leg_dofs] = limit_im6014(leg_torque, leg_speed)
+        wheel_speed = data.qvel[self.wheel_dofs]
+        data.qfrc_applied[self.wheel_dofs] = limit_h55(.75 * (wheel_velocity - wheel_speed), wheel_speed)
+        mujoco.mj_step(self.model, data)
 
     def reset(self):
         super().reset()

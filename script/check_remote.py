@@ -12,6 +12,16 @@ def main():
     pad = SimpleNamespace(axes=[-.5, -1., 1., .1, 0., 0.])
     np.testing.assert_allclose(pad_axes(pad), [1., (.5-.16)/.84, -1., 0.])
     robot = RemoteRobot()
+    thighs_and_knees = robot.leg_index[:, 1:].ravel()
+    for sign in (-1, 1):
+        targets = robot.policy_leg_targets(np.full(12, sign))
+        np.testing.assert_allclose(targets[thighs_and_knees], sign * 1.45)
+        targets = robot.policy_leg_targets(np.full(12, sign * 2))
+        np.testing.assert_allclose(targets[thighs_and_knees], sign * np.deg2rad(125))
+        bounds = robot.leg_limits[robot.leg_index[:, 0]]
+        np.testing.assert_allclose(targets[robot.leg_index[:, 0]], np.clip(sign * np.deg2rad(125), *bounds.T))
+    robot.step_policy(robot.leg_targets / 1.45, np.zeros(4))
+    assert np.isclose(robot.data.time, robot.model.opt.timestep)
     idle = np.zeros(4)
     for axis, name in enumerate(("forward", "left", "yaw", "pitch")):
         for sign in (-1, 1):
