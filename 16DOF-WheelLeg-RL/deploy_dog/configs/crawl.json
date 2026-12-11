@@ -1,0 +1,518 @@
+{
+  "mode": "crawl",
+  "task_id": "Robot-Crawl-v0",
+  "description": "Stage 2B 超低姿匍匐潜行策略（53维纯本体无雷达，基座高0.20m/顶高0.32m，一键钻低矮限高杆）",
+  "models": {
+    "onnx": "models/crawl/policy.onnx",
+    "torchscript": "models/crawl/policy.jit.pt",
+    "numpy_npz": "models/crawl/policy_weights.npz",
+    "pytorch_state_dict": "models/crawl/actor_state_dict.pt"
+  },
+  "timing": {
+    "policy_dt_s": 0.02,
+    "policy_freq_hz": 50.0,
+    "physics_or_motor_dt_s": 0.005,
+    "decimation": 4
+  },
+  "network": {
+    "obs_dim": 53,
+    "action_dim": 16,
+    "hidden_dims": [
+      512,
+      256,
+      128
+    ],
+    "activation": "elu",
+    "obs_normalization": false,
+    "clip_actions": null
+  },
+  "robot_geometry": {
+    "total_mass_kg": 38.292,
+    "wheel_radius_m": 0.0705,
+    "wheel_track_m": 0.488,
+    "wheelbase_m": 0.58,
+    "nominal_base_height_m": 0.2,
+    "wheel_side_signs_fl_fr_rl_rr": [
+      -1.0,
+      1.0,
+      -1.0,
+      1.0
+    ]
+  },
+  "joints": {
+    "mjcf_all_16_order": [
+      "FL_hip_joint",
+      "FL_thigh_joint",
+      "FL_calf_joint",
+      "FL_wheel_joint",
+      "FR_hip_joint",
+      "FR_thigh_joint",
+      "FR_calf_joint",
+      "FR_wheel_joint",
+      "RL_hip_joint",
+      "RL_thigh_joint",
+      "RL_calf_joint",
+      "RL_wheel_joint",
+      "RR_hip_joint",
+      "RR_thigh_joint",
+      "RR_calf_joint",
+      "RR_wheel_joint"
+    ],
+    "leg_12_order": [
+      "FL_hip_joint",
+      "FL_thigh_joint",
+      "FL_calf_joint",
+      "FR_hip_joint",
+      "FR_thigh_joint",
+      "FR_calf_joint",
+      "RL_hip_joint",
+      "RL_thigh_joint",
+      "RL_calf_joint",
+      "RR_hip_joint",
+      "RR_thigh_joint",
+      "RR_calf_joint"
+    ],
+    "wheel_4_order": [
+      "FL_wheel_joint",
+      "FR_wheel_joint",
+      "RL_wheel_joint",
+      "RR_wheel_joint"
+    ],
+    "leg_mjcf_indices": [
+      0,
+      1,
+      2,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14
+    ],
+    "wheel_mjcf_indices": [
+      3,
+      7,
+      11,
+      15
+    ],
+    "default_leg_joint_pos_rad": [
+      0.3499999940395355,
+      1.3200000524520874,
+      -2.450000047683716,
+      -0.3499999940395355,
+      1.3200000524520874,
+      -2.450000047683716,
+      0.3499999940395355,
+      1.3200000524520874,
+      -2.450000047683716,
+      -0.3499999940395355,
+      1.3200000524520874,
+      -2.450000047683716
+    ],
+    "default_all_16_joint_pos_rad": [
+      0.3499999940395355,
+      1.3200000524520874,
+      -2.450000047683716,
+      0.0,
+      -0.3499999940395355,
+      1.3200000524520874,
+      -2.450000047683716,
+      0.0,
+      0.3499999940395355,
+      1.3200000524520874,
+      -2.450000047683716,
+      0.0,
+      -0.3499999940395355,
+      1.3200000524520874,
+      -2.450000047683716,
+      0.0
+    ],
+    "hard_joint_pos_limits_rad": {
+      "FL_hip_joint": [
+        -0.85,
+        0.85
+      ],
+      "FL_thigh_joint": [
+        -1.05,
+        2.35
+      ],
+      "FL_calf_joint": [
+        -2.6,
+        -0.35
+      ],
+      "FR_hip_joint": [
+        -0.85,
+        0.85
+      ],
+      "FR_thigh_joint": [
+        -1.05,
+        2.35
+      ],
+      "FR_calf_joint": [
+        -2.6,
+        -0.35
+      ],
+      "RL_hip_joint": [
+        -0.85,
+        0.85
+      ],
+      "RL_thigh_joint": [
+        -1.05,
+        2.35
+      ],
+      "RL_calf_joint": [
+        -2.6,
+        -0.35
+      ],
+      "RR_hip_joint": [
+        -0.85,
+        0.85
+      ],
+      "RR_thigh_joint": [
+        -1.05,
+        2.35
+      ],
+      "RR_calf_joint": [
+        -2.6,
+        -0.35
+      ]
+    },
+    "soft_joint_pos_limits_rad": {
+      "FL_hip_joint": [
+        -0.8075,
+        0.8075
+      ],
+      "FL_thigh_joint": [
+        -0.965,
+        2.265
+      ],
+      "FL_calf_joint": [
+        -2.54375,
+        -0.40625
+      ],
+      "FR_hip_joint": [
+        -0.8075,
+        0.8075
+      ],
+      "FR_thigh_joint": [
+        -0.965,
+        2.265
+      ],
+      "FR_calf_joint": [
+        -2.54375,
+        -0.40625
+      ],
+      "RL_hip_joint": [
+        -0.8075,
+        0.8075
+      ],
+      "RL_thigh_joint": [
+        -0.965,
+        2.265
+      ],
+      "RL_calf_joint": [
+        -2.54375,
+        -0.40625
+      ],
+      "RR_hip_joint": [
+        -0.8075,
+        0.8075
+      ],
+      "RR_thigh_joint": [
+        -0.965,
+        2.265
+      ],
+      "RR_calf_joint": [
+        -2.54375,
+        -0.40625
+      ]
+    },
+    "joint_axes_in_base_frame": {
+      "FL_hip_joint": [
+        1,
+        0,
+        0
+      ],
+      "FL_thigh_joint": [
+        0,
+        1,
+        0
+      ],
+      "FL_calf_joint": [
+        0,
+        1,
+        0
+      ],
+      "FL_wheel_joint": [
+        0,
+        1,
+        0
+      ],
+      "FR_hip_joint": [
+        1,
+        0,
+        0
+      ],
+      "FR_thigh_joint": [
+        0,
+        1,
+        0
+      ],
+      "FR_calf_joint": [
+        0,
+        1,
+        0
+      ],
+      "FR_wheel_joint": [
+        0,
+        1,
+        0
+      ],
+      "RL_hip_joint": [
+        1,
+        0,
+        0
+      ],
+      "RL_thigh_joint": [
+        0,
+        -1,
+        0
+      ],
+      "RL_calf_joint": [
+        0,
+        -1,
+        0
+      ],
+      "RL_wheel_joint": [
+        0,
+        1,
+        0
+      ],
+      "RR_hip_joint": [
+        1,
+        0,
+        0
+      ],
+      "RR_thigh_joint": [
+        0,
+        -1,
+        0
+      ],
+      "RR_calf_joint": [
+        0,
+        -1,
+        0
+      ],
+      "RR_wheel_joint": [
+        0,
+        1,
+        0
+      ]
+    }
+  },
+  "observations": {
+    "total_dim": 53,
+    "quaternion_convention": "wxyz",
+    "terms": [
+      {
+        "name": "base_ang_vel",
+        "start": 0,
+        "end": 3,
+        "dim": 3,
+        "scale": 0.25,
+        "clip": null
+      },
+      {
+        "name": "projected_gravity",
+        "start": 3,
+        "end": 6,
+        "dim": 3,
+        "scale": 1.0,
+        "clip": null
+      },
+      {
+        "name": "command",
+        "start": 6,
+        "end": 9,
+        "dim": 3,
+        "scale": 1.0,
+        "clip": null
+      },
+      {
+        "name": "joint_pos",
+        "start": 9,
+        "end": 21,
+        "dim": 12,
+        "scale": 1.0,
+        "clip": null
+      },
+      {
+        "name": "joint_vel",
+        "start": 21,
+        "end": 33,
+        "dim": 12,
+        "scale": 0.05,
+        "clip": null
+      },
+      {
+        "name": "wheel_vel",
+        "start": 33,
+        "end": 37,
+        "dim": 4,
+        "scale": 0.05,
+        "clip": null
+      },
+      {
+        "name": "actions",
+        "start": 37,
+        "end": 53,
+        "dim": 16,
+        "scale": 1.0,
+        "clip": null
+      }
+    ],
+    "scales": {
+      "base_ang_vel": 0.25,
+      "projected_gravity": 1.0,
+      "command": 1.0,
+      "joint_pos": 1.0,
+      "joint_vel": 0.05,
+      "wheel_vel": 0.05,
+      "actions": 1.0
+    },
+    "ray_sensors": {}
+  },
+  "actions_and_pd": {
+    "action_layout": "action[0:12] = leg_joint_pos (FL,FR,RL,RR x hip,thigh,calf), action[12:16] = wheel_joint_vel (FL,FR,RL,RR)",
+    "last_action_obs_uses_unfiltered_raw_action": true,
+    "lowpass_filter": {
+      "formula": "a_filt[t] = alpha * a_raw[t] + (1 - alpha) * a_raw_prev[t-1]; then a_raw_prev = a_raw[t]",
+      "note": "Exact FIR 2-tap filter from src/robot/mdp/lowpass_actions.py (uses previous RAW action, not recursive IIR!)",
+      "leg_cutoff_hz": 5.0,
+      "leg_alpha": 0.46651191,
+      "leg_one_minus_alpha": 0.53348809,
+      "wheel_cutoff_hz": 15.0,
+      "wheel_alpha": 0.8481642,
+      "wheel_one_minus_alpha": 0.1518358
+    },
+    "leg_position_control": {
+      "scale_rad": [
+        0.125,
+        0.25,
+        0.25,
+        0.125,
+        0.25,
+        0.25,
+        0.125,
+        0.25,
+        0.25,
+        0.125,
+        0.25,
+        0.25
+      ],
+      "offset_rad": [
+        0.35,
+        1.32,
+        -2.45,
+        -0.35,
+        1.32,
+        -2.45,
+        0.35,
+        1.32,
+        -2.45,
+        -0.35,
+        1.32,
+        -2.45
+      ],
+      "target_formula": "q_des = offset_rad + scale_rad * a_leg_filt",
+      "kp_nm_per_rad": [
+        120.0,
+        120.0,
+        120.0,
+        120.0,
+        120.0,
+        120.0,
+        120.0,
+        120.0,
+        120.0,
+        120.0,
+        120.0,
+        120.0
+      ],
+      "kd_nms_per_rad": [
+        3.5,
+        3.5,
+        3.5,
+        3.5,
+        3.5,
+        3.5,
+        3.5,
+        3.5,
+        3.5,
+        3.5,
+        3.5,
+        3.5
+      ],
+      "torque_limit_nm": [
+        60.0,
+        60.0,
+        110.0,
+        60.0,
+        60.0,
+        110.0,
+        60.0,
+        60.0,
+        110.0,
+        60.0,
+        60.0,
+        110.0
+      ],
+      "mit_torque_law": "tau_leg = clamp(kp * (q_des - q) + kd * (0.0 - dq), -torque_limit, +torque_limit)"
+    },
+    "wheel_velocity_control": {
+      "scale_rad_per_s": [
+        6.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "target_formula": "dq_des = scale_rad_per_s * a_wheel_filt",
+      "kp_nm_per_rad": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "kd_nms_per_rad": [
+        6.0,
+        6.0,
+        6.0,
+        6.0
+      ],
+      "torque_limit_nm": [
+        28.0,
+        28.0,
+        28.0,
+        28.0
+      ],
+      "mit_torque_law": "tau_wheel = clamp(kd * (dq_des - dq_wheel), -torque_limit, +torque_limit)"
+    }
+  },
+  "recommended_command_ranges": {
+    "vx": [
+      -0.8,
+      0.8
+    ],
+    "vy": [
+      -0.3,
+      0.3
+    ],
+    "wz": [
+      -0.8,
+      0.8
+    ]
+  }
+}

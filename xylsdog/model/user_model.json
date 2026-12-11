@@ -1,0 +1,1839 @@
+{
+  "root_motion": "free",
+  "robot_name": "generated_robot",
+  "coordinate_schema_version": 3,
+  "coordinate_frame": "z_up_x_forward",
+  "links": [
+    {
+      "link_id": "link_001",
+      "name": "机身",
+      "part_ids": [
+        "part_249",
+        "part_242",
+        "part_240",
+        "part_239",
+        "part_241",
+        "part_238",
+        "part_248",
+        "part_245",
+        "part_049",
+        "part_050",
+        "part_108",
+        "part_109",
+        "part_167",
+        "part_168",
+        "part_173",
+        "part_226",
+        "part_227",
+        "part_243",
+        "part_244",
+        "part_246",
+        "part_247",
+        "part_294",
+        "part_299",
+        "part_509",
+        "part_510",
+        "part_511",
+        "part_512",
+        "part_513",
+        "part_514",
+        "part_515",
+        "part_516",
+        "part_517",
+        "part_518",
+        "part_519",
+        "part_520",
+        "part_521",
+        "part_522",
+        "part_523",
+        "part_524",
+        "part_525",
+        "part_526",
+        "part_527",
+        "part_528",
+        "part_529",
+        "part_530",
+        "part_531",
+        "part_532",
+        "part_533",
+        "part_534",
+        "part_539",
+        "part_540",
+        "part_541",
+        "part_542",
+        "part_546",
+        "part_547",
+        "part_548",
+        "part_549",
+        "part_550",
+        "part_552",
+        "part_555",
+        "part_556",
+        "part_558",
+        "part_560",
+        "part_561",
+        "part_562",
+        "part_566",
+        "part_567",
+        "part_570",
+        "part_571",
+        "part_304",
+        "part_295",
+        "part_599",
+        "part_559",
+        "part_554",
+        "part_557",
+        "part_111",
+        "part_103",
+        "part_113",
+        "part_538",
+        "part_563",
+        "part_564",
+        "part_565",
+        "part_568",
+        "part_572",
+        "part_596",
+        "part_597",
+        "part_463",
+        "part_464",
+        "part_467",
+        "part_468",
+        "part_505",
+        "part_506",
+        "part_535",
+        "part_536",
+        "part_537",
+        "part_543",
+        "part_544",
+        "part_545",
+        "part_551",
+        "part_553",
+        "part_569",
+        "part_573",
+        "part_576",
+        "part_578",
+        "part_580",
+        "part_581",
+        "part_296",
+        "part_298",
+        "part_301",
+        "part_323",
+        "part_326",
+        "part_327",
+        "part_330",
+        "part_334",
+        "part_339",
+        "part_341",
+        "part_346",
+        "part_347",
+        "part_350",
+        "part_351",
+        "part_352",
+        "part_362",
+        "part_364",
+        "part_370",
+        "part_376",
+        "part_465",
+        "part_466",
+        "part_507",
+        "part_574",
+        "part_575",
+        "part_112",
+        "part_115",
+        "part_297",
+        "part_300",
+        "part_303",
+        "part_305",
+        "part_307",
+        "part_308",
+        "part_309",
+        "part_310",
+        "part_311",
+        "part_312",
+        "part_313",
+        "part_314",
+        "part_315",
+        "part_317",
+        "part_319",
+        "part_321",
+        "part_322",
+        "part_324",
+        "part_325",
+        "part_328",
+        "part_329",
+        "part_331",
+        "part_332",
+        "part_335",
+        "part_337",
+        "part_338",
+        "part_340",
+        "part_342",
+        "part_343",
+        "part_344",
+        "part_345",
+        "part_348",
+        "part_349",
+        "part_353",
+        "part_354",
+        "part_357",
+        "part_359",
+        "part_360",
+        "part_361",
+        "part_363",
+        "part_365",
+        "part_366",
+        "part_367",
+        "part_368",
+        "part_369",
+        "part_371",
+        "part_372",
+        "part_373",
+        "part_374",
+        "part_375",
+        "part_594",
+        "part_603",
+        "part_302",
+        "part_306",
+        "part_316",
+        "part_318",
+        "part_320",
+        "part_336",
+        "part_355",
+        "part_356",
+        "part_358",
+        "part_333",
+        "part_602",
+        "part_598",
+        "part_053",
+        "part_055",
+        "part_051",
+        "part_230",
+        "part_233",
+        "part_604",
+        "part_607",
+        "part_611",
+        "part_120",
+        "part_123",
+        "part_124",
+        "part_125",
+        "part_126",
+        "part_127",
+        "part_128",
+        "part_129",
+        "part_133",
+        "part_134",
+        "part_136",
+        "part_137",
+        "part_138",
+        "part_140",
+        "part_141",
+        "part_142",
+        "part_143",
+        "part_144",
+        "part_146",
+        "part_147",
+        "part_148",
+        "part_149",
+        "part_150",
+        "part_151",
+        "part_152",
+        "part_153",
+        "part_154",
+        "part_155",
+        "part_156",
+        "part_157",
+        "part_158",
+        "part_159",
+        "part_160",
+        "part_161",
+        "part_162",
+        "part_169",
+        "part_170",
+        "part_171",
+        "part_172",
+        "part_174",
+        "part_469",
+        "part_470",
+        "part_508",
+        "part_577",
+        "part_579",
+        "part_605",
+        "part_608",
+        "part_612",
+        "part_613",
+        "part_179",
+        "part_181",
+        "part_182",
+        "part_183",
+        "part_184",
+        "part_185",
+        "part_186",
+        "part_187",
+        "part_188",
+        "part_189",
+        "part_190",
+        "part_191",
+        "part_192",
+        "part_193",
+        "part_194",
+        "part_195",
+        "part_196",
+        "part_197",
+        "part_198",
+        "part_199",
+        "part_200",
+        "part_201",
+        "part_202",
+        "part_203",
+        "part_204",
+        "part_205",
+        "part_206",
+        "part_207",
+        "part_208",
+        "part_209",
+        "part_210",
+        "part_211",
+        "part_212",
+        "part_213",
+        "part_214",
+        "part_215",
+        "part_216",
+        "part_217",
+        "part_218",
+        "part_219",
+        "part_220",
+        "part_221",
+        "part_228",
+        "part_229",
+        "part_231",
+        "part_232",
+        "part_606",
+        "part_609",
+        "part_610",
+        "part_052",
+        "part_054",
+        "part_056",
+        "part_600",
+        "part_601",
+        "part_071",
+        "part_084",
+        "part_098",
+        "part_099",
+        "part_110",
+        "part_114",
+        "part_595",
+        "part_237",
+        "part_225",
+        "part_166",
+        "part_048",
+        "part_107",
+        "part_047",
+        "part_106",
+        "part_165",
+        "part_224"
+      ],
+      "mass": 14,
+      "inertia": {
+        "ixx": 0.13796536713472476,
+        "iyy": 0.052715647368679175,
+        "izz": 0.15620172284547393,
+        "ixy": -0.00049897983338553,
+        "ixz": -0.000048120732462172214,
+        "iyz": 0.0009869176107684863
+      },
+      "visual_meshes": [],
+      "collision_meshes": [],
+      "sites": [],
+      "mass_properties": {
+        "source": "manual_com",
+        "mass": 14,
+        "com_xyz_cad": [
+          98.13999207775258,
+          481.2987256425639,
+          -54.446150489176866
+        ],
+        "inertia_com_cad": {
+          "ixx": 0.13796536713472476,
+          "iyy": 0.052715647368679175,
+          "izz": 0.15620172284547393,
+          "ixy": -0.00049897983338553,
+          "ixz": -0.000048120732462172214,
+          "iyz": 0.0009869176107684863
+        },
+        "quality": "manual",
+        "units": "kg_m2",
+        "volume_m3": 0.006055888263274497
+      }
+    },
+    {
+      "link_id": "link_002",
+      "name": "左前髋",
+      "part_ids": [
+        "part_001",
+        "part_002",
+        "part_003",
+        "part_004",
+        "part_005",
+        "part_007",
+        "part_010",
+        "part_011",
+        "part_012",
+        "part_013",
+        "part_014",
+        "part_015",
+        "part_017",
+        "part_019",
+        "part_020",
+        "part_021",
+        "part_023",
+        "part_025",
+        "part_026",
+        "part_027",
+        "part_028",
+        "part_030",
+        "part_031",
+        "part_034",
+        "part_036",
+        "part_037",
+        "part_038",
+        "part_039",
+        "part_040",
+        "part_041",
+        "part_042",
+        "part_043",
+        "part_044",
+        "part_045",
+        "part_046",
+        "part_057",
+        "part_058",
+        "part_059",
+        "part_006",
+        "part_008",
+        "part_009",
+        "part_016",
+        "part_018",
+        "part_022",
+        "part_024",
+        "part_029",
+        "part_032",
+        "part_033",
+        "part_035"
+      ],
+      "mass": 0.835,
+      "inertia": {
+        "ixx": 0.0011678784341517163,
+        "iyy": 0.0006731564044484041,
+        "izz": 0.0010316217265374265,
+        "ixy": 0.00001975955166483048,
+        "ixz": -0.000003758332326456552,
+        "iyz": 0.000002245642210215027
+      },
+      "visual_meshes": [],
+      "collision_meshes": [],
+      "sites": [],
+      "mass_properties": {
+        "source": "manual_com",
+        "mass": 0.835,
+        "com_xyz_cad": [
+          9.609942555524706,
+          732.4981676996093,
+          -34.663602497069085
+        ],
+        "inertia_com_cad": {
+          "ixx": 0.0011678784341517163,
+          "iyy": 0.0006731564044484041,
+          "izz": 0.0010316217265374265,
+          "ixy": 0.00001975955166483048,
+          "ixz": -0.000003758332326456552,
+          "iyz": 0.000002245642210215027
+        },
+        "quality": "manual",
+        "units": "kg_m2",
+        "volume_m3": 0.0005589469389414598
+      }
+    },
+    {
+      "link_id": "link_003",
+      "name": "左前大腿",
+      "part_ids": [
+        "part_250",
+        "part_254",
+        "part_256",
+        "part_450",
+        "part_456",
+        "part_457",
+        "part_458",
+        "part_459",
+        "part_460",
+        "part_461",
+        "part_251",
+        "part_252",
+        "part_253",
+        "part_407",
+        "part_289",
+        "part_288",
+        "part_283",
+        "part_451",
+        "part_452",
+        "part_453",
+        "part_454",
+        "part_455",
+        "part_462"
+      ],
+      "mass": 1.9,
+      "inertia": {
+        "ixx": 0.01384410266558755,
+        "iyy": 0.013956099850946247,
+        "izz": 0.0012104892960265506,
+        "ixy": 0.000002437891079421238,
+        "ixz": -0.0011090786573243888,
+        "iyz": 0.0000034723836865005858
+      },
+      "visual_meshes": [],
+      "collision_meshes": [],
+      "sites": [],
+      "mass_properties": {
+        "source": "manual_com",
+        "mass": 1.9,
+        "com_xyz_cad": [
+          -77.92853519839147,
+          762.0535954367143,
+          -131.30925118806582
+        ],
+        "inertia_com_cad": {
+          "ixx": 0.01384410266558755,
+          "iyy": 0.013956099850946247,
+          "izz": 0.0012104892960265506,
+          "ixy": 0.000002437891079421238,
+          "ixz": -0.0011090786573243888,
+          "iyz": 0.0000034723836865005858
+        },
+        "quality": "manual",
+        "units": "kg_m2",
+        "volume_m3": 0.0009882246746029323
+      }
+    },
+    {
+      "link_id": "link_004",
+      "name": "左前小腿",
+      "part_ids": [
+        "part_255",
+        "part_258",
+        "part_259",
+        "part_260",
+        "part_261",
+        "part_262",
+        "part_263",
+        "part_264",
+        "part_265",
+        "part_471",
+        "part_472",
+        "part_473",
+        "part_474",
+        "part_475",
+        "part_476",
+        "part_626",
+        "part_627",
+        "part_628",
+        "part_629",
+        "part_630",
+        "part_631",
+        "part_632",
+        "part_633",
+        "part_634",
+        "part_635",
+        "part_636",
+        "part_637",
+        "part_656",
+        "part_657",
+        "part_658",
+        "part_662",
+        "part_663",
+        "part_664",
+        "part_665"
+      ],
+      "mass": 1.238,
+      "inertia": {
+        "ixx": 0.004685876310405346,
+        "iyy": 0.00457968574386677,
+        "izz": 0.00018331305977304572,
+        "ixy": 0.0000014941642685541192,
+        "ixz": 0.000015661962792393972,
+        "iyz": -0.00017580500595074135
+      },
+      "visual_meshes": [],
+      "collision_meshes": [],
+      "sites": [],
+      "mass_properties": {
+        "source": "manual_com",
+        "mass": 1.238,
+        "com_xyz_cad": [
+          -135.3207873110142,
+          764.2909942345696,
+          -406.19128724616814
+        ],
+        "inertia_com_cad": {
+          "ixx": 0.004685876310405346,
+          "iyy": 0.00457968574386677,
+          "izz": 0.00018331305977304572,
+          "ixy": 0.0000014941642685541192,
+          "ixz": 0.000015661962792393972,
+          "iyz": -0.00017580500595074135
+        },
+        "quality": "manual",
+        "units": "kg_m2",
+        "volume_m3": 0.0003038927159769975
+      }
+    },
+    {
+      "link_id": "link_005",
+      "name": "左前轮",
+      "part_ids": [
+        "part_257"
+      ],
+      "mass": 2.1,
+      "inertia": {
+        "ixx": 0.0017152945735239608,
+        "iyy": 0.0010625853353314727,
+        "izz": 0.0010628824790995728,
+        "ixy": 1.304334863810992e-7,
+        "ixz": 1.1830722490551448e-7,
+        "iyz": -1.090837691757925e-7
+      },
+      "visual_meshes": [],
+      "collision_meshes": [],
+      "sites": [],
+      "mass_properties": {
+        "source": "manual_com",
+        "mass": 2.1,
+        "com_xyz_cad": [
+          -180.68668876584002,
+          724.1883891919565,
+          -545.3397826522129
+        ],
+        "inertia_com_cad": {
+          "ixx": 0.0017152945735239608,
+          "iyy": 0.0010625853353314727,
+          "izz": 0.0010628824790995728,
+          "ixy": 1.304334863810992e-7,
+          "ixz": 1.1830722490551448e-7,
+          "iyz": -1.090837691757925e-7
+        },
+        "quality": "manual",
+        "units": "kg_m2",
+        "volume_m3": 0.0007063769703080831
+      }
+    },
+    {
+      "link_id": "link_006",
+      "name": "右前髋",
+      "part_ids": [
+        "part_060",
+        "part_061",
+        "part_062",
+        "part_063",
+        "part_064",
+        "part_065",
+        "part_066",
+        "part_067",
+        "part_068",
+        "part_069",
+        "part_070",
+        "part_072",
+        "part_073",
+        "part_074",
+        "part_075",
+        "part_076",
+        "part_077",
+        "part_078",
+        "part_079",
+        "part_080",
+        "part_081",
+        "part_082",
+        "part_083",
+        "part_085",
+        "part_086",
+        "part_087",
+        "part_088",
+        "part_089",
+        "part_090",
+        "part_091",
+        "part_092",
+        "part_093",
+        "part_094",
+        "part_095",
+        "part_096",
+        "part_097",
+        "part_100",
+        "part_101",
+        "part_102",
+        "part_104",
+        "part_105",
+        "part_116",
+        "part_117",
+        "part_118"
+      ],
+      "mass": 0.835,
+      "inertia": {
+        "ixx": 0.0011368287574956113,
+        "iyy": 0.0006477478201636531,
+        "izz": 0.0009999334079364068,
+        "ixy": -0.00003364683662899598,
+        "ixz": -0.000004105400404528653,
+        "iyz": -3.3637574836276053e-7
+      },
+      "visual_meshes": [],
+      "collision_meshes": [],
+      "sites": [],
+      "mass_properties": {
+        "source": "manual_com",
+        "mass": 0.835,
+        "com_xyz_cad": [
+          186.00084158035372,
+          733.3174570176637,
+          -34.2918363743434
+        ],
+        "inertia_com_cad": {
+          "ixx": 0.0011368287574956113,
+          "iyy": 0.0006477478201636531,
+          "izz": 0.0009999334079364068,
+          "ixy": -0.00003364683662899598,
+          "ixz": -0.000004105400404528653,
+          "iyz": -3.3637574836276053e-7
+        },
+        "quality": "manual",
+        "units": "kg_m2",
+        "volume_m3": 0.0005456041993214127
+      }
+    },
+    {
+      "link_id": "link_007",
+      "name": "右前大腿",
+      "part_ids": [
+        "part_392",
+        "part_393",
+        "part_394",
+        "part_396",
+        "part_397",
+        "part_398",
+        "part_441",
+        "part_442",
+        "part_443",
+        "part_444",
+        "part_445",
+        "part_446",
+        "part_448",
+        "part_395",
+        "part_287",
+        "part_410",
+        "part_286",
+        "part_282",
+        "part_437",
+        "part_438",
+        "part_439",
+        "part_440",
+        "part_447",
+        "part_449"
+      ],
+      "mass": 1.9,
+      "inertia": {
+        "ixx": 0.013834116906512341,
+        "iyy": 0.013947816105924214,
+        "izz": 0.0012089960784510965,
+        "ixy": -0.000003888987107816058,
+        "ixz": 0.0011058587126830954,
+        "iyz": 0.0000078678539813667
+      },
+      "visual_meshes": [],
+      "collision_meshes": [],
+      "sites": [],
+      "mass_properties": {
+        "source": "manual_com",
+        "mass": 1.9,
+        "com_xyz_cad": [
+          274.16236699932216,
+          762.0306861644978,
+          -129.83324692777296
+        ],
+        "inertia_com_cad": {
+          "ixx": 0.013834116906512341,
+          "iyy": 0.013947816105924214,
+          "izz": 0.0012089960784510965,
+          "ixy": -0.000003888987107816058,
+          "ixz": 0.0011058587126830954,
+          "iyz": 0.0000078678539813667
+        },
+        "quality": "manual",
+        "units": "kg_m2",
+        "volume_m3": 0.0009885680960567808
+      }
+    },
+    {
+      "link_id": "link_008",
+      "name": "右前小腿",
+      "part_ids": [
+        "part_400",
+        "part_401",
+        "part_402",
+        "part_403",
+        "part_404",
+        "part_477",
+        "part_478",
+        "part_479",
+        "part_480",
+        "part_481",
+        "part_482",
+        "part_483",
+        "part_484",
+        "part_659",
+        "part_660",
+        "part_405",
+        "part_406",
+        "part_614",
+        "part_615",
+        "part_616",
+        "part_617",
+        "part_618",
+        "part_619",
+        "part_620",
+        "part_621",
+        "part_622",
+        "part_623",
+        "part_624",
+        "part_625",
+        "part_661"
+      ],
+      "mass": 1.238,
+      "inertia": {
+        "ixx": 0.004667102047606595,
+        "iyy": 0.004560928546012158,
+        "izz": 0.00018273681220046698,
+        "ixy": -6.295381264358694e-7,
+        "ixz": -0.000018607340675105676,
+        "iyz": -0.0001776170887158556
+      },
+      "visual_meshes": [],
+      "collision_meshes": [],
+      "sites": [],
+      "mass_properties": {
+        "source": "manual_com",
+        "mass": 1.238,
+        "com_xyz_cad": [
+          331.34675441700966,
+          764.2499218634445,
+          -404.2848053593069
+        ],
+        "inertia_com_cad": {
+          "ixx": 0.004667102047606595,
+          "iyy": 0.004560928546012158,
+          "izz": 0.00018273681220046698,
+          "ixy": -6.295381264358694e-7,
+          "ixz": -0.000018607340675105676,
+          "iyz": -0.0001776170887158556
+        },
+        "quality": "manual",
+        "units": "kg_m2",
+        "volume_m3": 0.0003026876679163631
+      }
+    },
+    {
+      "link_id": "link_009",
+      "name": "右前轮",
+      "part_ids": [
+        "part_399"
+      ],
+      "mass": 2.1,
+      "inertia": {
+        "ixx": 0.0017154405100150824,
+        "iyy": 0.0010626899373021935,
+        "izz": 0.0010629522214544852,
+        "ixy": -1.301912817881618e-7,
+        "ixz": -1.1755400704904245e-7,
+        "iyz": -1.0433469169344746e-7
+      },
+      "visual_meshes": [],
+      "collision_meshes": [],
+      "sites": [],
+      "mass_properties": {
+        "source": "manual_com",
+        "mass": 2.1,
+        "com_xyz_cad": [
+          376.91600553312765,
+          724.188405409255,
+          -543.7684447039429
+        ],
+        "inertia_com_cad": {
+          "ixx": 0.0017154405100150824,
+          "iyy": 0.0010626899373021935,
+          "izz": 0.0010629522214544852,
+          "ixy": -1.301912817881618e-7,
+          "ixz": -1.1755400704904245e-7,
+          "iyz": -1.0433469169344746e-7
+        },
+        "quality": "manual",
+        "units": "kg_m2",
+        "volume_m3": 0.0007064048560668077
+      }
+    },
+    {
+      "link_id": "link_010",
+      "name": "左后髋",
+      "part_ids": [
+        "part_178",
+        "part_180",
+        "part_223",
+        "part_234",
+        "part_236",
+        "part_222",
+        "part_235"
+      ],
+      "mass": 0.835,
+      "inertia": {
+        "ixx": 0.0011003782021141086,
+        "iyy": 0.0006168385790352441,
+        "izz": 0.0009622387936599325,
+        "ixy": -0.000018491426139253546,
+        "ixz": 0.000003913995384461278,
+        "iyz": 0.00000213398869944595
+      },
+      "visual_meshes": [],
+      "collision_meshes": [],
+      "sites": [],
+      "mass_properties": {
+        "source": "manual_com",
+        "mass": 0.835,
+        "com_xyz_cad": [
+          9.553557931914954,
+          228.23918087212385,
+          -34.37187120707876
+        ],
+        "inertia_com_cad": {
+          "ixx": 0.0011003782021141086,
+          "iyy": 0.0006168385790352441,
+          "izz": 0.0009622387936599325,
+          "ixy": -0.000018491426139253546,
+          "ixz": 0.000003913995384461278,
+          "iyz": 0.00000213398869944595
+        },
+        "quality": "manual",
+        "units": "kg_m2",
+        "volume_m3": 0.0005308801553814197
+      }
+    },
+    {
+      "link_id": "link_011",
+      "name": "左后大腿",
+      "part_ids": [
+        "part_377",
+        "part_378",
+        "part_379",
+        "part_380",
+        "part_381",
+        "part_382",
+        "part_383",
+        "part_413",
+        "part_414",
+        "part_415",
+        "part_416",
+        "part_417",
+        "part_418",
+        "part_419",
+        "part_420",
+        "part_421",
+        "part_422",
+        "part_423",
+        "part_285",
+        "part_292",
+        "part_293",
+        "part_408",
+        "part_411",
+        "part_412"
+      ],
+      "mass": 1.9,
+      "inertia": {
+        "ixx": 0.01383625071621095,
+        "iyy": 0.013949793359288804,
+        "izz": 0.0012091700404054586,
+        "ixy": 0.0000015697791034859732,
+        "ixz": -0.0011086185374527468,
+        "iyz": -0.0000022017593907486603
+      },
+      "visual_meshes": [],
+      "collision_meshes": [],
+      "sites": [],
+      "mass_properties": {
+        "source": "manual_com",
+        "mass": 1.9,
+        "com_xyz_cad": [
+          -77.9331347512905,
+          200.41401508346985,
+          -129.82429651313976
+        ],
+        "inertia_com_cad": {
+          "ixx": 0.01383625071621095,
+          "iyy": 0.013949793359288804,
+          "izz": 0.0012091700404054586,
+          "ixy": 0.0000015697791034859732,
+          "ixz": -0.0011086185374527468,
+          "iyz": -0.0000022017593907486603
+        },
+        "quality": "manual",
+        "units": "kg_m2",
+        "volume_m3": 0.0009885688489407439
+      }
+    },
+    {
+      "link_id": "link_012",
+      "name": "左后小腿",
+      "part_ids": [
+        "part_385",
+        "part_386",
+        "part_387",
+        "part_388",
+        "part_389",
+        "part_485",
+        "part_486",
+        "part_487",
+        "part_488",
+        "part_489",
+        "part_490",
+        "part_491",
+        "part_492",
+        "part_493",
+        "part_494",
+        "part_651",
+        "part_652",
+        "part_390",
+        "part_391",
+        "part_638",
+        "part_639",
+        "part_640",
+        "part_641",
+        "part_642",
+        "part_643",
+        "part_644",
+        "part_645",
+        "part_646",
+        "part_647",
+        "part_648",
+        "part_649",
+        "part_650"
+      ],
+      "mass": 1.238,
+      "inertia": {
+        "ixx": 0.00468674484912895,
+        "iyy": 0.004580554654393686,
+        "izz": 0.00018332116153587763,
+        "ixy": -0.000001355513670795263,
+        "ixz": 0.000016644397119419426,
+        "iyz": 0.000175621562982047
+      },
+      "visual_meshes": [],
+      "collision_meshes": [],
+      "sites": [],
+      "mass_properties": {
+        "source": "manual_com",
+        "mass": 1.238,
+        "com_xyz_cad": [
+          -135.30441367135901,
+          198.1970805395102,
+          -404.7331014872035
+        ],
+        "inertia_com_cad": {
+          "ixx": 0.00468674484912895,
+          "iyy": 0.004580554654393686,
+          "izz": 0.00018332116153587763,
+          "ixy": -0.000001355513670795263,
+          "ixz": 0.000016644397119419426,
+          "iyz": 0.000175621562982047
+        },
+        "quality": "manual",
+        "units": "kg_m2",
+        "volume_m3": 0.00030432619884429005
+      }
+    },
+    {
+      "link_id": "link_013",
+      "name": "左后轮",
+      "part_ids": [
+        "part_384"
+      ],
+      "mass": 2.1,
+      "inertia": {
+        "ixx": 0.0017154402386037203,
+        "iyy": 0.0010626898303725358,
+        "izz": 0.0010629519424515512,
+        "ixy": -1.3020049606122993e-7,
+        "ixz": 1.1755500991998075e-7,
+        "iyz": 1.0429824630477151e-7
+      },
+      "visual_meshes": [],
+      "collision_meshes": [],
+      "sites": [],
+      "mass_properties": {
+        "source": "manual_com",
+        "mass": 2.1,
+        "com_xyz_cad": [
+          -180.6868427496185,
+          238.32058430116328,
+          -543.7684454505404
+        ],
+        "inertia_com_cad": {
+          "ixx": 0.0017154402386037203,
+          "iyy": 0.0010626898303725358,
+          "izz": 0.0010629519424515512,
+          "ixy": -1.3020049606122993e-7,
+          "ixz": 1.1755500991998075e-7,
+          "iyz": 1.0429824630477151e-7
+        },
+        "quality": "manual",
+        "units": "kg_m2",
+        "volume_m3": 0.0007064047833333382
+      }
+    },
+    {
+      "link_id": "link_014",
+      "name": "右后髋",
+      "part_ids": [
+        "part_119",
+        "part_121",
+        "part_122",
+        "part_130",
+        "part_131",
+        "part_132",
+        "part_135",
+        "part_139",
+        "part_145",
+        "part_163",
+        "part_164",
+        "part_175",
+        "part_176",
+        "part_177"
+      ],
+      "mass": 0.835,
+      "inertia": {
+        "ixx": 0.001100966233305919,
+        "iyy": 0.0006177486065530057,
+        "izz": 0.0009634619155349345,
+        "ixy": 0.00001790334696156379,
+        "ixz": 0.000004104112673820408,
+        "iyz": -0.000001970329512368138
+      },
+      "visual_meshes": [],
+      "collision_meshes": [],
+      "sites": [],
+      "mass_properties": {
+        "source": "manual_com",
+        "mass": 0.835,
+        "com_xyz_cad": [
+          186.70188139233807,
+          228.2595098484692,
+          -34.67578141764173
+        ],
+        "inertia_com_cad": {
+          "ixx": 0.001100966233305919,
+          "iyy": 0.0006177486065530057,
+          "izz": 0.0009634619155349345,
+          "ixy": 0.00001790334696156379,
+          "ixz": 0.000004104112673820408,
+          "iyz": -0.000001970329512368138
+        },
+        "quality": "manual",
+        "units": "kg_m2",
+        "volume_m3": 0.0005311818835736286
+      }
+    },
+    {
+      "link_id": "link_015",
+      "name": "右后大腿",
+      "part_ids": [
+        "part_266",
+        "part_267",
+        "part_268",
+        "part_269",
+        "part_270",
+        "part_271",
+        "part_272",
+        "part_409",
+        "part_424",
+        "part_425",
+        "part_426",
+        "part_427",
+        "part_428",
+        "part_429",
+        "part_430",
+        "part_431",
+        "part_432",
+        "part_433",
+        "part_434",
+        "part_435",
+        "part_436",
+        "part_291",
+        "part_290",
+        "part_284"
+      ],
+      "mass": 1.9,
+      "inertia": {
+        "ixx": 0.01382621463070545,
+        "iyy": 0.013940713347210119,
+        "izz": 0.0012080881406384511,
+        "ixy": -0.000004697442017620164,
+        "ixz": 0.0011064801015793363,
+        "iyz": 0.00001101356767803332
+      },
+      "visual_meshes": [],
+      "collision_meshes": [],
+      "sites": [],
+      "mass_properties": {
+        "source": "manual_com",
+        "mass": 1.9,
+        "com_xyz_cad": [
+          274.1602334527354,
+          200.3133398487766,
+          -131.41716700544012
+        ],
+        "inertia_com_cad": {
+          "ixx": 0.01382621463070545,
+          "iyy": 0.013940713347210119,
+          "izz": 0.0012080881406384511,
+          "ixy": -0.000004697442017620164,
+          "ixz": 0.0011064801015793363,
+          "iyz": 0.00001101356767803332
+        },
+        "quality": "manual",
+        "units": "kg_m2",
+        "volume_m3": 0.0009883458291797137
+      }
+    },
+    {
+      "link_id": "link_016",
+      "name": "右后小腿",
+      "part_ids": [
+        "part_274",
+        "part_275",
+        "part_276",
+        "part_277",
+        "part_278",
+        "part_279",
+        "part_280",
+        "part_281",
+        "part_495",
+        "part_496",
+        "part_497",
+        "part_498",
+        "part_499",
+        "part_500",
+        "part_501",
+        "part_502",
+        "part_503",
+        "part_504",
+        "part_582",
+        "part_583",
+        "part_584",
+        "part_585",
+        "part_586",
+        "part_587",
+        "part_588",
+        "part_589",
+        "part_590",
+        "part_591",
+        "part_592",
+        "part_593",
+        "part_653",
+        "part_654",
+        "part_655"
+      ],
+      "mass": 1.238,
+      "inertia": {
+        "ixx": 0.004726281389735969,
+        "iyy": 0.00462101852429432,
+        "izz": 0.00018480506796866768,
+        "ixy": 0.0000012216658135488884,
+        "ixz": -0.000012019703891332367,
+        "iyz": 0.00017501656424413512
+      },
+      "visual_meshes": [],
+      "collision_meshes": [],
+      "sites": [],
+      "mass_properties": {
+        "source": "manual_com",
+        "mass": 1.238,
+        "com_xyz_cad": [
+          331.3463331835038,
+          198.20876184909886,
+          -405.55257634205356
+        ],
+        "inertia_com_cad": {
+          "ixx": 0.004726281389735969,
+          "iyy": 0.00462101852429432,
+          "izz": 0.00018480506796866768,
+          "ixy": 0.0000012216658135488884,
+          "ixz": -0.000012019703891332367,
+          "iyz": 0.00017501656424413512
+        },
+        "quality": "manual",
+        "units": "kg_m2",
+        "volume_m3": 0.00030594613085069077
+      }
+    },
+    {
+      "link_id": "link_017",
+      "name": "右后轮",
+      "part_ids": [
+        "part_273"
+      ],
+      "mass": 2.1,
+      "inertia": {
+        "ixx": 0.0017152946692352176,
+        "iyy": 0.0010625854744966967,
+        "izz": 0.0010628824924396318,
+        "ixy": 1.3042179242746096e-7,
+        "ixz": -1.1831324523670289e-7,
+        "iyz": 1.0910553452610136e-7
+      },
+      "visual_meshes": [],
+      "collision_meshes": [],
+      "sites": [],
+      "mass_properties": {
+        "source": "manual_com",
+        "mass": 2.1,
+        "com_xyz_cad": [
+          376.9158506935726,
+          238.32060102587016,
+          -545.3397820971868
+        ],
+        "inertia_com_cad": {
+          "ixx": 0.0017152946692352176,
+          "iyy": 0.0010625854744966967,
+          "izz": 0.0010628824924396318,
+          "ixy": 1.3042179242746096e-7,
+          "ixz": -1.1831324523670289e-7,
+          "iyz": 1.0910553452610136e-7
+        },
+        "quality": "manual",
+        "units": "kg_m2",
+        "volume_m3": 0.0007063770070317685
+      }
+    }
+  ],
+  "joints": [
+    {
+      "joint_id": "左前髋_joint",
+      "name": "左前髋_joint",
+      "type": "revolute",
+      "parent": "机身",
+      "child": "左前髋",
+      "origin": {
+        "xyz": [
+          10.61458341,
+          697.75449488,
+          -34.52023972
+        ],
+        "rpy": [
+          -1.5707963267948966,
+          0,
+          0
+        ]
+      },
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "limit": {
+        "lower": -1.57,
+        "upper": 1.57,
+        "effort": 34.4,
+        "velocity": 43.36
+      },
+      "actuation": "auto",
+      "frame_orientation_mode": "axis_aligned"
+    },
+    {
+      "joint_id": "左前大腿_joint",
+      "name": "左前大腿_joint",
+      "type": "revolute",
+      "parent": "左前髋",
+      "child": "左前大腿",
+      "origin": {
+        "xyz": [
+          -10.28967699,
+          762.10742433,
+          -35.30592666
+        ],
+        "rpy": [
+          -1.5707963267948966,
+          0,
+          1.5707963267948966
+        ]
+      },
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "limit": {
+        "lower": -1.57,
+        "upper": 1.57,
+        "effort": 34.4,
+        "velocity": 43.36
+      },
+      "actuation": "auto",
+      "frame_orientation_mode": "axis_aligned"
+    },
+    {
+      "joint_id": "左前小腿_joint",
+      "name": "左前小腿_joint",
+      "type": "revolute",
+      "parent": "左前大腿",
+      "child": "左前小腿",
+      "origin": {
+        "xyz": [
+          -106.58967699,
+          762.10742433,
+          -264.30592666
+        ],
+        "rpy": [
+          -1.5707963267948966,
+          0,
+          1.5707963267948966
+        ]
+      },
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "limit": {
+        "lower": -1.57,
+        "upper": 1.57,
+        "effort": 34.4,
+        "velocity": 43.36
+      },
+      "actuation": "auto",
+      "frame_orientation_mode": "axis_aligned"
+    },
+    {
+      "joint_id": "左前轮_joint",
+      "name": "左前轮_joint",
+      "type": "revolute",
+      "parent": "左前小腿",
+      "child": "左前轮",
+      "origin": {
+        "xyz": [
+          -126.18967699,
+          724.18208744,
+          -545.34382351
+        ],
+        "rpy": [
+          -1.5707963267948966,
+          0,
+          1.5707963267948966
+        ]
+      },
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "limit": {
+        "lower": -1.57,
+        "upper": 1.57,
+        "effort": 9.0,
+        "velocity": 124.09291
+      },
+      "actuation": "auto",
+      "frame_orientation_mode": "axis_aligned"
+    },
+    {
+      "joint_id": "右前髋_joint",
+      "name": "右前髋_joint",
+      "type": "revolute",
+      "parent": "机身",
+      "child": "右前髋",
+      "origin": {
+        "xyz": [
+          185.61458341,
+          697.75449488,
+          -34.52023972
+        ],
+        "rpy": [
+          -1.5707963267948966,
+          0,
+          0
+        ]
+      },
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "limit": {
+        "lower": -1.57,
+        "upper": 1.57,
+        "effort": 34.4,
+        "velocity": 43.36
+      },
+      "actuation": "auto",
+      "frame_orientation_mode": "axis_aligned"
+    },
+    {
+      "joint_id": "右前大腿_joint",
+      "name": "右前大腿_joint",
+      "type": "revolute",
+      "parent": "右前髋",
+      "child": "右前大腿",
+      "origin": {
+        "xyz": [
+          206.5188438,
+          762.10742433,
+          -33.73455278
+        ],
+        "rpy": [
+          -1.5707963267948966,
+          0,
+          1.5707963267948966
+        ]
+      },
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "limit": {
+        "lower": -1.57,
+        "upper": 1.57,
+        "effort": 34.4,
+        "velocity": 43.36
+      },
+      "actuation": "auto",
+      "frame_orientation_mode": "axis_aligned"
+    },
+    {
+      "joint_id": "右前小腿_joint",
+      "name": "右前小腿_joint",
+      "type": "revolute",
+      "parent": "右前大腿",
+      "child": "右前小腿",
+      "origin": {
+        "xyz": [
+          302.8188438,
+          762.10742433,
+          -262.73455278
+        ],
+        "rpy": [
+          -1.5707963267948966,
+          0,
+          1.5707963267948966
+        ]
+      },
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "limit": {
+        "lower": -1.57,
+        "upper": 1.57,
+        "effort": 34.4,
+        "velocity": 43.36
+      },
+      "actuation": "auto",
+      "frame_orientation_mode": "axis_aligned"
+    },
+    {
+      "joint_id": "右前轮_joint",
+      "name": "右前轮_joint",
+      "type": "revolute",
+      "parent": "右前小腿",
+      "child": "右前轮",
+      "origin": {
+        "xyz": [
+          339.4188438,
+          725.6435053,
+          -544.61619963
+        ],
+        "rpy": [
+          -1.5707963267948966,
+          0,
+          1.5707963267948966
+        ]
+      },
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "limit": {
+        "lower": -1.57,
+        "upper": 1.57,
+        "effort": 9.0,
+        "velocity": 124.09291
+      },
+      "actuation": "auto",
+      "frame_orientation_mode": "axis_aligned"
+    },
+    {
+      "joint_id": "左后髋_joint",
+      "name": "左后髋_joint",
+      "type": "revolute",
+      "parent": "机身",
+      "child": "左后髋",
+      "origin": {
+        "xyz": [
+          10.61458341,
+          258.25449488,
+          -34.52023972
+        ],
+        "rpy": [
+          -1.5707963267948966,
+          0,
+          0
+        ]
+      },
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "limit": {
+        "lower": -1.57,
+        "upper": 1.57,
+        "effort": 34.4,
+        "velocity": 43.36
+      },
+      "actuation": "auto",
+      "frame_orientation_mode": "axis_aligned"
+    },
+    {
+      "joint_id": "左后大腿_joint",
+      "name": "左后大腿_joint",
+      "type": "revolute",
+      "parent": "左后髋",
+      "child": "左后大腿",
+      "origin": {
+        "xyz": [
+          -10.28967699,
+          200.40156543,
+          -33.73455278
+        ],
+        "rpy": [
+          -1.5707963267948966,
+          0,
+          1.5707963267948966
+        ]
+      },
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "limit": {
+        "lower": -1.57,
+        "upper": 1.57,
+        "effort": 34.4,
+        "velocity": 43.36
+      },
+      "actuation": "auto",
+      "frame_orientation_mode": "axis_aligned"
+    },
+    {
+      "joint_id": "左后小腿_joint",
+      "name": "左后小腿_joint",
+      "type": "revolute",
+      "parent": "左后大腿",
+      "child": "左后小腿",
+      "origin": {
+        "xyz": [
+          -106.58967699,
+          200.40156542,
+          -262.73455283
+        ],
+        "rpy": [
+          -1.5707963267948966,
+          0,
+          1.5707963267948966
+        ]
+      },
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "limit": {
+        "lower": -1.57,
+        "upper": 1.57,
+        "effort": 34.4,
+        "velocity": 43.36
+      },
+      "actuation": "auto",
+      "frame_orientation_mode": "axis_aligned"
+    },
+    {
+      "joint_id": "左后轮_joint",
+      "name": "左后轮_joint",
+      "type": "revolute",
+      "parent": "左后小腿",
+      "child": "左后轮",
+      "origin": {
+        "xyz": [
+          -143.18967699,
+          236.86548444,
+          -544.61619968
+        ],
+        "rpy": [
+          -1.5707963267948966,
+          0,
+          1.5707963267948966
+        ]
+      },
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "limit": {
+        "lower": -1.57,
+        "upper": 1.57,
+        "effort": 9.0,
+        "velocity": 124.09291
+      },
+      "actuation": "auto",
+      "frame_orientation_mode": "axis_aligned"
+    },
+    {
+      "joint_id": "右后髋_joint",
+      "name": "右后髋_joint",
+      "type": "revolute",
+      "parent": "机身",
+      "child": "右后髋",
+      "origin": {
+        "xyz": [
+          185.61458341,
+          258.25449488,
+          -34.52023972
+        ],
+        "rpy": [
+          -1.5707963267948966,
+          0,
+          0
+        ]
+      },
+      "axis": [
+        0,
+        1,
+        0
+      ],
+      "limit": {
+        "lower": -1.57,
+        "upper": 1.57,
+        "effort": 34.4,
+        "velocity": 43.36
+      },
+      "actuation": "auto",
+      "frame_orientation_mode": "axis_aligned"
+    },
+    {
+      "joint_id": "右后大腿_joint",
+      "name": "右后大腿_joint",
+      "type": "revolute",
+      "parent": "右后髋",
+      "child": "右后大腿",
+      "origin": {
+        "xyz": [
+          206.5188438,
+          200.40156543,
+          -35.30592666
+        ],
+        "rpy": [
+          -1.5707963267948966,
+          0,
+          1.5707963267948966
+        ]
+      },
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "limit": {
+        "lower": -1.57,
+        "upper": 1.57,
+        "effort": 34.4,
+        "velocity": 43.36
+      },
+      "actuation": "auto",
+      "frame_orientation_mode": "axis_aligned"
+    },
+    {
+      "joint_id": "右后小腿_joint",
+      "name": "右后小腿_joint",
+      "type": "revolute",
+      "parent": "右后大腿",
+      "child": "右后小腿",
+      "origin": {
+        "xyz": [
+          302.81884381,
+          200.40156543,
+          -264.30592666
+        ],
+        "rpy": [
+          -1.5707963267948966,
+          0,
+          1.5707963267948966
+        ]
+      },
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "limit": {
+        "lower": -1.57,
+        "upper": 1.57,
+        "effort": 34.4,
+        "velocity": 43.36
+      },
+      "actuation": "auto",
+      "frame_orientation_mode": "axis_aligned"
+    },
+    {
+      "joint_id": "右后轮_joint",
+      "name": "右后轮_joint",
+      "type": "revolute",
+      "parent": "右后小腿",
+      "child": "右后轮",
+      "origin": {
+        "xyz": [
+          322.41884382,
+          238.32690232,
+          -545.3438235
+        ],
+        "rpy": [
+          -1.5707963267948966,
+          0,
+          1.5707963267948966
+        ]
+      },
+      "axis": [
+        -1,
+        0,
+        0
+      ],
+      "limit": {
+        "lower": -1.57,
+        "upper": 1.57,
+        "effort": 9.0,
+        "velocity": 124.09291
+      },
+      "actuation": "auto",
+      "frame_orientation_mode": "axis_aligned"
+    }
+  ],
+  "base_origin_mode": "cad_original",
+  "base_origin_xyz": [
+    98.114580155,
+    481.25450896999996,
+    -34.520240785000006
+  ]
+}

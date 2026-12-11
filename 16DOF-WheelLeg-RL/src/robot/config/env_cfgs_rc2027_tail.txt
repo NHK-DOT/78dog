@@ -1,0 +1,171 @@
+
+
+# ===========================================================================
+# RC2027 严格五赛道（独木桥 / 梅花桩 / 轮胎阵 / 限高架 / 高墙）
+# 规则：桥/桩只有踩在板/桩顶才有奖励，掉下去即死；轮胎段抬腿高度+频率奖励翻倍；
+# 高墙段抬腿奖励翻倍；限高架段按 48V 新机型 0.29 m 净高低蹲通过。
+# ===========================================================================
+RC2027_TERRAIN_SIZE = (12.0, 2.0)
+RC2027_GOAL_DISTANCE = 9.3  # 出生点 x=1.1，终点平台自 x=10.0 起
+RC2027_NUM_LEVELS = 8
+
+
+def rc2027_strict_env_cfg(play: bool = False) -> ManagerBasedRlEnvCfg:
+    from ..terrains import make_rc2027_strict_5track_generator_cfg
+    from ..mdp.rc2027_strict import (
+        rc2027_adaptive_cadence_reward,
+        rc2027_adaptive_leg_lift_reward,
+        rc2027_base_too_low,
+        rc2027_gantry_crouch_reward,
+        rc2027_high_com_balance_reward,
+        rc2027_posture_tilt_and_low_com_penalty,
+        strict_bridge_and_stone_precision_reward,
+        strict_gated_forward_progress,
+        strict_gated_velocity_tracking,
+        strict_off_board_or_stone_death,
+        rc2027_strict_reward_gate_metric,
+    )
+
+    cfg = stepstone_env_cfg(play=False)
+
+    cfg.scene.sensors = tuple(cfg.scene.sensors) + (
+        RayCastSensorCfg(
+            name="ceiling_scanner",
+            frame=ObjRef(type="body", name="base_link", entity="robot"),
+            pattern=OffsetGridPatternCfg(
+                resolution=0.20, size=(1.20, 0.40), direction=(0.0, 0.0, 1.0),
+                x_offset=0.35, z_offset=-0.15,
+            ),
+            ray_alignment="yaw", max_distance=1.5, exclude_parent_body=True,
+            include_geom_groups=(1,), debug_vis=False,
+        ),
+    )
+    cfg.observations["actor"].terms["height_scan"] = ObservationTermCfg(
+        func=noisy_height_scan,
+        params={"sensor_name": "height_scanner", "noise_std": 0.02, "dropout_prob": 0.05, "bias_range": 0.01},
+        clip=(-1.0, 1.0),
+    )
+    cfg.observations["actor"].terms["ceiling_scan"] = ObservationTermCfg(
+        func=noisy_ceiling_scan,
+        params={"sensor_name": "ceiling_scanner", "noise_std": 0.02, "dropout_prob": 0.05},
+        clip=(-0.35, 1.0),
+    )
+    cfg.observations["critic"].terms["ceiling_scan"] = ObservationTermCfg(
+        func=safe_ceiling_scan, params={"sensor_name": "ceiling_scanner"}, clip=(-0.35, 1.0),
+    )
+    cfg.actions["leg_joint_pos"].min_delay = 1
+    cfg.actions["leg_joint_pos"].max_delay = 3
+    cfg.actions["wheel_joint_vel"].min_delay = 1
+    cfg.actions["wheel_joint_vel"].max_delay = 3
+
+    cfg.scene.terrain = TerrainEntityCfg(
+        terrain_type="generator",
+        terrain_generator=make_rc2027_strict_5track_generator_cfg(
+            num_rows=RC2027_NUM_LEVELS, size=RC2027_TERRAIN_SIZE, curriculum=True,
+        ),
+        max_init_terrain_level=1,
+    )
+    cfg.scene.terrain.num_envs = 2048
+    cfg.scene.terrain.env_spacing = 2.5
+
+    twist = cfg.commands["twist"]
+    twist.rel_standing_envs = 0.0
+    twist.rel_forward_envs = 1.0
+    twist.rel_lateral_envs = 0.0
+    twist.rel_yaw_envs = 0.0
+    twist.ranges.lin_vel_x = (0.40, 0.75)
+    twist.ranges.lin_vel_y = (0.0, 0.0)
+    twist.ranges.ang_vel_z = (0.0, 0.0)
+
+    cfg.events["body_friction"] = EventTermCfg(
+        func=envs_dr.geom_friction, mode="startup",
+        params={"asset_cfg": SceneEntityCfg("robot", geom_names=(".*",)), "operation": "abs", "ranges": (1.0, 1.8)},
+    )
+    cfg.events["reset_base"] = EventTermCfg(
+        func=envs_mdp.reset_root_state_uniform, mode="reset",
+        params={
+            "pose_range": {"x": (-0.05, 0.05), "y": (-0.03, 0.03), "z": (0.0, 0.0), "yaw": (-0.06, 0.06)},
+            "velocity_range": {"x": (-0.05, 0.05), "y": (-0.02, 0.02), "z": (0.0, 0.0)},
+            "asset_cfg": SceneEntityCfg("robot"),
+        },
+    )
+
+    gate_kw = {"command_name": "twist"}
+    cfg.rewards = {
+        "forward_progress": RewardTermCfg(
+            func=strict_gated_forward_progress, weight=3.0,
+            params={"command_name": "twist", "track_length": RC2027_TERRAIN_SIZE[0], "target_speed": 0.75},
+        ),
+        "track_lin_vel_x": RewardTermCfg(func=strict_gated_velocity_tracking, weight=1.0, params={"std": 0.35, **gate_kw}),
+        "track_ang_vel_z": RewardTermCfg(func=track_angular_velocity_z, weight=0.4, params={"std": 0.4, "command_name": "twist"}),
+        "bridge_stone_precision": RewardTermCfg(func=strict_bridge_and_stone_precision_reward, weight=1.5),
+        "leg_lift_x2": RewardTermCfg(func=rc2027_adaptive_leg_lift_reward, weight=2.0, params={"command_name": "twist", "base_target_clearance": 0.16}),
+        "cadence_x2": RewardTermCfg(
+            func=rc2027_adaptive_cadence_reward, weight=2.0,
+            params={"sensor_name": "feet_ground_contact", "command_name": "twist"},
+        ),
+        "gantry_crouch": RewardTermCfg(func=rc2027_gantry_crouch_reward, weight=6.0),
+        "high_com_balance": RewardTermCfg(func=rc2027_high_com_balance_reward, weight=3.0),
+        "posture_tilt_penalty": RewardTermCfg(func=rc2027_posture_tilt_and_low_com_penalty, weight=-1.5),
+        "flat_orientation": RewardTermCfg(func=flat_orientation_l2, weight=-0.4),
+        "wheel_slip": RewardTermCfg(
+            func=wheel_slip, weight=-0.10,
+            params={
+                "sensor_name": "feet_ground_contact", "wheel_radius": naming.WHEEL_RADIUS,
+                "asset_cfg": SceneEntityCfg("robot", joint_names=naming.WHEEL_JOINT_PATTERNS),
+            },
+        ),
+        "joint_torques": RewardTermCfg(func=envs_mdp.joint_torques_l2, weight=-2.0e-5),
+        "joint_acc": RewardTermCfg(func=envs_mdp.joint_acc_l2, weight=-2.0e-7),
+        "action_rate": RewardTermCfg(func=envs_mdp.action_rate_l2, weight=-0.02),
+        "joint_pos_limits": RewardTermCfg(func=envs_mdp.joint_pos_limits, weight=-3.0),
+        "undesired_contacts": RewardTermCfg(
+            func=undesired_contacts, weight=-1.0,
+            params={"sensor_name": "body_collision", "threshold": 1.0},
+        ),
+        "goal_reached": RewardTermCfg(func=goal_reached_bonus, weight=150.0, params={"distance": RC2027_GOAL_DISTANCE}),
+        "time_out": RewardTermCfg(func=time_out_penalty, weight=1.0, params={"distance": RC2027_GOAL_DISTANCE, "scale": -8.0}),
+        "idle": RewardTermCfg(func=idle_penalty, weight=1.0, params={"idle_steps": 60, "min_gain": 0.04, "scale": -2.0}),
+        "is_terminated": RewardTermCfg(func=envs_mdp.is_terminated, weight=-25.0),
+    }
+
+    cfg.terminations = {
+        "time_out": TerminationTermCfg(func=envs_mdp.time_out, time_out=True),
+        "bad_orientation": TerminationTermCfg(func=envs_mdp.bad_orientation, params={"limit_angle": math.radians(65.0)}),
+        "base_ground_contact": TerminationTermCfg(func=velocity_mdp.illegal_contact, params={"sensor_name": "base_ground_contact"}),
+        "base_too_low": TerminationTermCfg(func=rc2027_base_too_low, params={"min_height": 0.095}),
+        # 规则1/2：掉下独木桥 / 踩出梅花桩 = 立即判死
+        "strict_off_board_death": TerminationTermCfg(func=strict_off_board_or_stone_death),
+        "goal_reached": TerminationTermCfg(func=reached_goal, params={"distance": RC2027_GOAL_DISTANCE}),
+        "out_of_bounds": TerminationTermCfg(func=out_of_track_bounds, params={"max_y_offset": 0.90, "min_x_offset": -0.55}),
+        "nan_detection": TerminationTermCfg(func=envs_mdp.nan_detection),
+    }
+
+    cfg.metrics.pop("stone_coverage", None)
+    cfg.metrics["reward_gate"] = MetricsTermCfg(func=rc2027_strict_reward_gate_metric)
+    cfg.curriculum = {
+        "terrain_levels": CurriculumTermCfg(
+            func=stepstone_levels,
+            params={
+                "goal_distance": RC2027_GOAL_DISTANCE, "min_progress_frac": 0.55,
+                "promote_prob": 0.85, "demote_after": 5, "steps_per_level": 0,
+            },
+        ),
+    }
+    cfg.metrics["goal_reached"].params["distance"] = RC2027_GOAL_DISTANCE
+    cfg.episode_length_s = 30.0
+    cfg.viewer = ViewerConfig(
+        origin_type=ViewerConfig.OriginType.ASSET_BODY, entity_name="robot", body_name="base_link",
+        distance=2.8, elevation=-22.0, azimuth=135.0, height=720, width=1280,
+    )
+
+    if play:
+        cfg.episode_length_s = int(1e9)
+        cfg.observations["actor"].enable_corruption = False
+        cfg.events.pop("push_robot", None)
+        cfg.events.pop("continuous_disturbance", None)
+        cfg.curriculum = {}
+        tg = cfg.scene.terrain.terrain_generator
+        tg.num_rows = RC2027_NUM_LEVELS
+        tg.num_cols = 5
+    return cfg

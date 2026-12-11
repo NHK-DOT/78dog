@@ -1,0 +1,83 @@
+imu:
+  quat_order: wxyz
+  gyro_in_body_frame_rad_s: true
+  gyro_axis_signs:
+  - 1.0
+  - 1.0
+  - 1.0
+leg_motors_12:
+  policy_order:
+  - FL_hip_joint
+  - FL_thigh_joint
+  - FL_calf_joint
+  - FR_hip_joint
+  - FR_thigh_joint
+  - FR_calf_joint
+  - RL_hip_joint
+  - RL_thigh_joint
+  - RL_calf_joint
+  - RR_hip_joint
+  - RR_thigh_joint
+  - RR_calf_joint
+  hw_indices:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  - 5
+  - 6
+  - 7
+  - 8
+  - 9
+  - 10
+  - 11
+  axis_signs:
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+  zero_offsets_rad:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+  - 0.0
+wheel_motors_4:
+  policy_order:
+  - FL_wheel_joint
+  - FR_wheel_joint
+  - RL_wheel_joint
+  - RR_wheel_joint
+  hw_indices:
+  - 0
+  - 1
+  - 2
+  - 3
+  axis_signs:
+  - 1.0
+  - 1.0
+  - 1.0
+  - 1.0
+safety:
+  startup_stand_duration_s: 3.0
+  max_tilt_deg: 60.0
+  emergency_damping_leg_kd: 5.0
+  emergency_damping_wheel_kd: 4.0
+  kp_scale: 1.0
+  kd_scale: 1.0

@@ -1,0 +1,57 @@
+﻿# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+
+# uv / venv
+.venv/
+uv.lock.bak
+
+# Training artifacts
+logs/
+videos/
+*.mp4
+wandb/
+outputs/
+
+# 演示素材：只放行仓库里 assets/ 下的视频，其余 mp4 / videos 目录仍然忽略
+!assets/videos/
+!assets/videos/*.mp4
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# setup_env.sh 备份
+pyproject.toml.bak
+!assets/videos/
+!assets/videos/**/*.mp4
+!artifacts/
+!artifacts/**/
+!artifacts/**/*.mp4
+
+# Raw CAD source meshes (converted MJCF + merged STLs live in dog/; keep latest robot.urdf)
+dog_raw/*
+!dog_raw/robot.urdf
+
+# 忽略虚拟环境、模型权重与视频
+.venv/
+logs/
+artifacts/
+wandb/
+*.pt
+*.pth
+*.onnx
+*.ckpt
+*.safetensors
+*.bin
+*.pkl
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+*.gif

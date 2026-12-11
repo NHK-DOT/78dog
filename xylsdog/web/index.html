@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#08090a">
+  <title>78dog · 在线遥控</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header>
+    <div class="identity"><strong>78dog</strong><span>MuJoCo 3.11</span></div>
+    <div class="status"><span id="lamp"></span><b id="state" role="status">加载中</b><button id="sound" class="tool" aria-label="音效" aria-pressed="true" title="关闭音效"></button><button id="camera" class="tool" title="复位视角" aria-label="复位视角"><i data-lucide="focus"></i></button><a href="https://github.com/NHK-DOT/78dog" title="GitHub 仓库" aria-label="GitHub 仓库"><i data-lucide="github"></i></a></div>
+  </header>
+  <main>
+    <section id="viewport" aria-label="MuJoCo 三维仿真">
+      <canvas id="scene" aria-label="78dog 机器人三维视图"></canvas>
+      <aside aria-label="操作键位">
+        <div class="guide-head"><i id="inputIcon" data-lucide="keyboard"></i><strong id="guideTitle">键盘操作</strong></div>
+        <dl id="guide"></dl>
+      </aside>
+      <div id="notice" role="status">正在加载模型…</div>
+      <section class="metrics" aria-label="实时测量">
+      <div><span>仿真时间</span><p><b id="clock">0.00 s</b></p></div>
+      <div><span>前向速度</span><p><b id="forward">0.00</b> m/s</p></div>
+      <div><span>横移速度</span><p><b id="left">0.00</b> m/s</p></div>
+      <div><span>偏航速度</span><p><b id="yaw">0.0</b> °/s</p></div>
+      <div><span>俯仰角</span><p><b id="pitch">0.0</b> °</p></div>
+      <div><span>轮地接触</span><p><b id="contact">0</b> / 4</p></div>
+      </section>
+      <section class="console" aria-label="触屏手柄">
+        <div class="dpad" id="move" role="group" aria-label="移动十字键"></div>
+        <div id="actions" role="group" aria-label="动作"></div>
+        <div id="stick" role="group" aria-label="转向与俯仰摇杆" title="左右转向，上下俯仰"><span class="knob"></span></div>
+      </section>
+    </section>
+  </main>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>
