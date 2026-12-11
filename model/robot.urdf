@@ -6394,18 +6394,18 @@
   </link>
   <link name="右前轮">
     <inertial>
-      <origin xyz="-0.0014550999 -0.00084775493 -0.037497162" rpy="0 0 0" />
+      <origin xyz="6.35679923303e-06 -4.02504784258e-06 -0.037497162" rpy="0 0 0" />
       <mass value="2.1" />
       <inertia ixx="0.00263263666583" iyy="0.00263328647025" izz="0.00424971721134" ixy="2.58471761529e-07" ixz="3.2252714296e-07" iyz="-2.91220418055e-07" />
     </inertial>
     <visual>
-      <origin xyz="-0.72564351 -0.5446162 0.33941884" rpy="0 1.5707963 -1.5707963" />
+      <origin xyz="-0.724182053301 -0.543772470118 0.33941884" rpy="0 1.5707963 -1.5707963" />
       <geometry>
         <mesh filename="meshes/part_399_solid_399.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </visual>
     <collision>
-      <origin xyz="-0.72564351 -0.5446162 0.33941884" rpy="0 1.5707963 -1.5707963" />
+      <origin xyz="-0.724182053301 -0.543772470118 0.33941884" rpy="0 1.5707963 -1.5707963" />
       <geometry>
         <mesh filename="meshes/part_399_solid_399.stl" scale="0.001 0.001 0.001" />
       </geometry>
@@ -7190,18 +7190,18 @@
   </link>
   <link name="左后轮">
     <inertial>
-      <origin xyz="0.0014550999 -0.00084775423 0.037497166" rpy="0 0 0" />
+      <origin xyz="-6.31745594255e-06 -4.02651954576e-06 0.037497166" rpy="0 0 0" />
       <mass value="2.1" />
       <inertia ixx="0.00263263668916" iyy="0.00263328599818" izz="0.0042497169057" ixy="-2.58381514121e-07" ixz="3.2255001718e-07" iyz="2.91222925373e-07" />
     </inertial>
     <visual>
-      <origin xyz="-0.23686548 -0.5446162 -0.14318968" rpy="0 1.5707963 -1.5707963" />
+      <origin xyz="-0.238326897356 -0.54377247229 -0.14318968" rpy="0 1.5707963 -1.5707963" />
       <geometry>
         <mesh filename="meshes/part_384_solid_384.stl" scale="0.001 0.001 0.001" />
       </geometry>
     </visual>
     <collision>
-      <origin xyz="-0.23686548 -0.5446162 -0.14318968" rpy="0 1.5707963 -1.5707963" />
+      <origin xyz="-0.238326897356 -0.54377247229 -0.14318968" rpy="0 1.5707963 -1.5707963" />
       <geometry>
         <mesh filename="meshes/part_384_solid_384.stl" scale="0.001 0.001 0.001" />
       </geometry>
@@ -8156,7 +8156,7 @@
     <limit effort="34.4" velocity="43.36" />
   </joint>
   <joint name="右前轮_joint" type="continuous">
-    <origin xyz="-0.036463919 0.28188165 -0.0366" rpy="0 0 0" />
+    <origin xyz="-0.0379253756992 0.281037920118 -0.0366" rpy="0 0 0" />
     <parent link="右前小腿" />
     <child link="右前轮" />
     <axis xyz="0 0 1" />
@@ -8188,7 +8188,7 @@
     <limit effort="34.4" velocity="43.36" />
   </joint>
   <joint name="左后轮_joint" type="continuous">
-    <origin xyz="0.036463919 0.28188165 0.0366" rpy="0 0 0" />
+    <origin xyz="0.0379253363559 0.28103792229 0.0366" rpy="0 0 0" />
     <parent link="左后小腿" />
     <child link="左后轮" />
     <axis xyz="0 0 1" />

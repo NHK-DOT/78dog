@@ -1762,11 +1762,11 @@
             <geom pos="-0.762107 -0.262735 0.302819" quat="0.5 0.5 0.5 -0.5" type="mesh" group="3" mesh="part_624_solid_624"/>
             <geom pos="-0.762107 -0.262735 0.302819" quat="0.5 0.5 0.5 -0.5" type="mesh" group="3" mesh="part_625_solid_625"/>
             <geom pos="-0.762107 -0.262735 0.302819" quat="0.5 0.5 0.5 -0.5" type="mesh" group="3" mesh="part_661_solid_661"/>
-            <body name="右前轮" pos="-0.0364639 0.281882 -0.0366">
-              <inertial pos="-0.0014551 -0.000847755 -0.0374972" quat="0.118205 0.697228 -0.118307 0.697068" mass="2.1" diaginertia="0.00424972 0.00263338 0.00263255"/>
+            <body name="右前轮" pos="-0.0379254 0.281038 -0.0366">
+              <inertial pos="6.3568e-06 -4.02505e-06 -0.0374972" quat="0.118205 0.697228 -0.118307 0.697068" mass="2.1" diaginertia="0.00424972 0.00263338 0.00263255"/>
               <joint name="右前轮_joint" pos="0 0 0" axis="0 0 1" actuatorfrcrange="-9 9" armature="0.0005" damping="0.01"/>
-              <geom pos="-0.725644 -0.544616 0.339419" quat="0.5 0.5 0.5 -0.5" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="part_399_solid_399"/>
-              <geom pos="-0.725644 -0.544616 0.339419" quat="0.5 0.5 0.5 -0.5" type="mesh" group="3" mesh="part_399_solid_399"/>
+              <geom pos="-0.724182 -0.543772 0.339419" quat="0.5 0.5 0.5 -0.5" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="part_399_solid_399"/>
+              <geom pos="-0.724182 -0.543772 0.339419" quat="0.5 0.5 0.5 -0.5" type="mesh" group="3" mesh="part_399_solid_399"/>
             </body>
           </body>
         </body>
@@ -1906,11 +1906,11 @@
             <geom pos="-0.200402 -0.262735 -0.10659" quat="0.5 0.5 0.5 -0.5" type="mesh" group="3" mesh="part_648_solid_648"/>
             <geom pos="-0.200402 -0.262735 -0.10659" quat="0.5 0.5 0.5 -0.5" type="mesh" group="3" mesh="part_649_solid_649"/>
             <geom pos="-0.200402 -0.262735 -0.10659" quat="0.5 0.5 0.5 -0.5" type="mesh" group="3" mesh="part_650_solid_650"/>
-            <body name="左后轮" pos="0.0364639 0.281882 0.0366">
-              <inertial pos="0.0014551 -0.000847754 0.0374972" quat="-0.11824 0.697222 0.118342 0.697062" mass="2.1" diaginertia="0.00424972 0.00263338 0.00263255"/>
+            <body name="左后轮" pos="0.0379253 0.281038 0.0366">
+              <inertial pos="-6.31746e-06 -4.02652e-06 0.0374972" quat="-0.11824 0.697222 0.118342 0.697062" mass="2.1" diaginertia="0.00424972 0.00263338 0.00263255"/>
               <joint name="左后轮_joint" pos="0 0 0" axis="0 0 1" actuatorfrcrange="-9 9" armature="0.0005" damping="0.01"/>
-              <geom pos="-0.236865 -0.544616 -0.14319" quat="0.5 0.5 0.5 -0.5" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="part_384_solid_384"/>
-              <geom pos="-0.236865 -0.544616 -0.14319" quat="0.5 0.5 0.5 -0.5" type="mesh" group="3" mesh="part_384_solid_384"/>
+              <geom pos="-0.238327 -0.543772 -0.14319" quat="0.5 0.5 0.5 -0.5" type="mesh" contype="0" conaffinity="0" group="1" density="0" mesh="part_384_solid_384"/>
+              <geom pos="-0.238327 -0.543772 -0.14319" quat="0.5 0.5 0.5 -0.5" type="mesh" group="3" mesh="part_384_solid_384"/>
             </body>
           </body>
         </body>

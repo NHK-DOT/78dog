@@ -34,7 +34,7 @@
 
 [2027 足式机器人挑战赛规则 V2.0](docs/RC2027_RULES_V2.md) · [组委会规则 PDF](artifacts/pdf/RC2027足式机器人_V2.0_比赛规则原文_20261029_1525.pdf) · [障碍场 XML](model/courses/Robocon2027.xml)
 
-[在线遥控演示](https://nhk-dot.github.io/78dog/) · [RC 2027 八障坐标](docs/RC.md#八障坐标) · [MID-360S 参考扫描与 D435i 高程图](docs/RC_PERCEPTION.md) · [CAD图纸](cad/最终狗定稿/) · [下载 URDF 和网格](artifacts/zip/78dog_32.760kg小腿0.86kg连续关节_URDF与场景_20261209_2151.zip?raw=1) · [物料清单（BOM）](docs/bom17000元/) · [功率报告](artifacts/pdf/功率报告_48V跳跃8.01cm与75度前行_含历史对照_20261201_0006.pdf) · [键盘与手柄遥控](docs/REMOTE.md) · [模型参数与重建](docs/MODEL.md) · [归档规则](AGENTS.md) · [历史版本](old/README.md)
+[在线遥控演示](https://nhk-dot.github.io/78dog/) · [RC 2027 八障坐标](docs/RC.md#八障坐标) · [MID-360S 参考扫描与 D435i 高程图](docs/RC_PERCEPTION.md) · [CAD图纸](cad/最终狗定稿/) · [下载 URDF 和网格](artifacts/zip/78dog_32.760kg轮轴对中_URDF与场景_20261211_2241.zip?raw=1) · [物料清单（BOM）](docs/bom17000元/) · [功率报告](artifacts/pdf/功率报告_48V跳跃8.01cm与75度前行_含历史对照_20261201_0006.pdf) · [键盘与手柄遥控](docs/REMOTE.md) · [模型参数与重建](docs/MODEL.md) · [归档规则](AGENTS.md) · [历史版本](old/README.md)
 
 打开 CAD 装配文件 `狗定稿.STEP`。
 
