@@ -1,0 +1,92 @@
+"""Train SuperMimic from 78dog MuJoCo interaction, on one visible GPU."""
+import argparse
+from dataclasses import asdict
+import json
+import math
+from pathlib import Path
+import sys
+
+import torch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from agents.dog78 import Dog78Runner, SPEC, read_checkpoint
+from agents.supermimic import ExecutionConfig, SuperMimicConfig
+
+
+def recipe(smoke):
+    common = dict(driver_frac=0., expert_frac=0., compile_imagination=False)
+    if smoke:
+        return SuperMimicConfig(**common, wm_hidden=(96, 96), wm_batch=32, wm_window=4,
+                                wm_updates=2, imag_batch=32, horizon=6, critic_epochs=1,
+                                critic_minibatches=2, critic_warmup_iterations=0,
+                                actor_ramp_iterations=1, replay_capacity=64, archive_size=128)
+    return SuperMimicConfig(**common, wm_hidden=(512, 512, 512), wm_batch=512,
+                            wm_updates=4, imag_batch=1024, horizon=24, critic_epochs=3,
+                            warmup_iterations=100, critic_warmup_iterations=50,
+                            replay_capacity=512, archive_size=8192, actor_ramp_iterations=150)
+
+
+def train(args):
+    from agents.env78 import Dog78Env
+
+    cfg = recipe(args.smoke)
+    execution = ExecutionConfig(wm_compile=False, cuda_graph=False, fused_adam=True,
+                                imag_microbatch=1024, critic_microbatch=8192)
+    env = Dog78Env(args.course, args.num_envs, args.seed)
+    runner = None
+    try:
+        args.output.mkdir(parents=True, exist_ok=False)
+        runner = Dog78Runner(env, cfg, execution=execution, log_dir=args.output)
+        if args.resume or args.init_actor:
+            runner.load(args.resume or args.init_actor, continue_run=args.resume is not None)
+        settings = dict(args=vars(args), spec=asdict(SPEC), config=asdict(cfg), execution=asdict(execution),
+                        torch=torch.__version__, gpu=torch.cuda.get_device_name(), start=runner.iteration)
+        (args.output / "settings.json").write_text(json.dumps(settings, default=str, indent=2))
+        stop = runner.iteration + args.iterations
+        runner.configure_logging(target_iteration=stop, log_interval=1 if args.smoke else 10)
+        with (args.output / "metrics.jsonl").open("x", buffering=1) as log:
+            while runner.iteration < stop:
+                size = min(10, args.save_interval - runner.iteration % args.save_interval,
+                           stop - runner.iteration)
+                for row in runner.learn(size):
+                    if not all(math.isfinite(value) for value in row.values()):
+                        raise FloatingPointError(f"Invalid training metrics at {row['iteration']}")
+                    print(json.dumps(row, allow_nan=False), file=log)
+                if runner.iteration == stop or runner.iteration % args.save_interval == 0:
+                    path = args.output / f"sm78_{runner.iteration:06d}.pt"
+                    partial = path.with_suffix(".tmp")
+                    runner.save(partial)
+                    partial.replace(path)
+                    print(f"Saved {path}", flush=True)
+    finally:
+        if runner is not None:
+            runner.close()
+        env.close()
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--course", choices=("flat", "rc2027"), required=True)
+    p.add_argument("--num-envs", type=int, default=100)
+    p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--iterations", type=int, required=True, help="Additional iterations")
+    p.add_argument("--save-interval", type=int, default=250)
+    p.add_argument("--output", type=Path, required=True, help="New run directory")
+    p.add_argument("--smoke", action="store_true", help="Tiny model and no warmup, for diagnostics only")
+    source = p.add_mutually_exclusive_group()
+    source.add_argument("--resume", type=Path)
+    source.add_argument("--init-actor", type=Path)
+    args = p.parse_args()
+    if min(args.num_envs, args.iterations, args.save_interval) < 1 or args.output.exists():
+        p.error("Use positive counts and a new output directory")
+    if args.resume or args.init_actor:
+        data = read_checkpoint(args.resume or args.init_actor)
+        if args.resume and (args.course != data["course"] or data["config"] != asdict(recipe(args.smoke))):
+            p.error("Resume requires identical course and recipe. Use --init-actor for transfer.")
+        del data
+    train(args)
+
+
+if __name__ == "__main__":
+    main()
