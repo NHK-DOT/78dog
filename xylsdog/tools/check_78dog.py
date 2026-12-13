@@ -4,7 +4,8 @@ from tempfile import TemporaryDirectory
 
 import torch
 
-from train_78dog import Dog78Runner, ExecutionConfig, SPEC, read_checkpoint, recipe
+from train_78dog import Dog78Runner, ExecutionConfig, read_checkpoint, recipe
+from agents.dog78 import SPEC
 from agents.env78 import Dog78Env
 
 

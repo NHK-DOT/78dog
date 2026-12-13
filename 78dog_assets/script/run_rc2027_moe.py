@@ -10,13 +10,13 @@ import csv
 import hashlib
 import json
 import math
+import sys
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
 import mujoco
 import numpy as np
 import torch
-from torch import nn
 
 from motor_limits import limit_h55, limit_im6014
 from rc_sensor_model import cached_ramp_robot
@@ -38,40 +38,8 @@ STATIONS = {
 }
 
 
-class ExpertEncoder(nn.Module):
-    """Inference form of xylsdog's MIT-licensed MoEEncoder."""
-
-    def __init__(self):
-        super().__init__()
-        self.experts_backbone = nn.Sequential(nn.Linear(347, 512), nn.ELU(), nn.Linear(512, 256), nn.ELU())
-        self.experts_hidden = nn.Sequential(nn.Linear(256, 8 * 256), nn.ELU())
-        self.experts_out = nn.Conv1d(8 * 256, 8 * 32, 1, groups=8)
-        self.gating_network = nn.Sequential(
-            nn.Linear(347, 512), nn.ELU(), nn.Linear(512, 256), nn.ELU(), nn.Linear(256, 8), nn.Softmax(dim=-1)
-        )
-
-    def forward(self, obs):
-        weights = self.gating_network(obs)
-        hidden = self.experts_hidden(self.experts_backbone(obs))
-        latents = self.experts_out(hidden.unsqueeze(-1)).reshape(-1, 8, 32)
-        return nn.functional.normalize((weights.unsqueeze(-1) * latents).sum(dim=1), dim=-1)
-
-
-class StrictActor(nn.Module):
-    def __init__(self, checkpoint):
-        super().__init__()
-        self.moe_encoder = ExpertEncoder()
-        self.mlp = nn.Sequential(
-            nn.Linear(379, 512), nn.ELU(), nn.Linear(512, 256), nn.ELU(),
-            nn.Linear(256, 128), nn.ELU(), nn.Linear(128, 16),
-        )
-        weights = torch.load(checkpoint, map_location="cpu", weights_only=True)["actor_state_dict"]
-        # Deterministic Gaussian mean uses the MLP output and no learned standard deviation.
-        self.load_state_dict({k: v for k, v in weights.items() if k != "distribution.log_std_param"})
-        self.eval()
-
-    def forward(self, obs):
-        return self.mlp(torch.cat((self.moe_encoder(obs), obs), dim=-1))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "xylsdog"))
+from agents.moe78 import StrictActor
 
 
 def training_joint_config(dog_xml):

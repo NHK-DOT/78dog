@@ -10,11 +10,22 @@ import torch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from agents.dog78 import Dog78Runner, SPEC, read_checkpoint
+from agents.dog78 import Dog78Runner, GUIDED_SPEC, read_checkpoint
 from agents.supermimic import ExecutionConfig, SuperMimicConfig
 
 
-def recipe(smoke):
+def recipe(smoke, guided=False):
+    cfg = _recipe(smoke)
+    if guided:
+        cfg.action_noise = 0.
+        cfg.warmup_iterations = 0 if smoke else 20
+        cfg.critic_warmup_iterations = 0
+        cfg.actor_ramp_iterations = 1 if smoke else 20
+        cfg.actor_lr_scale = 3.
+    return cfg
+
+
+def _recipe(smoke):
     common = dict(driver_frac=0., expert_frac=0., compile_imagination=False)
     if smoke:
         return SuperMimicConfig(**common, wm_hidden=(96, 96), wm_batch=32, wm_window=4,
@@ -31,23 +42,32 @@ def train(args):
     from agents.env78 import Dog78Env
     from agents.joint78 import JointRC
 
-    cfg = recipe(args.smoke)
+    guided = args.teacher is not None
+    cfg = recipe(args.smoke, guided)
     execution = ExecutionConfig(wm_compile=False, cuda_graph=False, fused_adam=True,
                                 imag_microbatch=1024, critic_microbatch=8192)
     env = (JointRC if args.joint else Dog78Env)(args.course, args.num_envs, args.seed,
-                                                strict_rewards=args.strict_rewards)
+                                                strict_rewards=args.strict_rewards, guided=guided,
+                                                level=args.level)
     runner = None
     try:
         args.output.mkdir(parents=True, exist_ok=False)
-        runner = Dog78Runner(env, cfg, execution=execution, log_dir=args.output)
+        if guided:
+            from agents.guided78 import GuidedRunner
+            runner = GuidedRunner(env, cfg, execution=execution, log_dir=args.output,
+                                  teacher=args.teacher, level=args.level)
+        else:
+            runner = Dog78Runner(env, cfg, execution=execution, log_dir=args.output)
         if args.joint and args.smoke:
             runner.replay.audit_shards = True
         if args.resume or args.init_actor:
             runner.load(args.resume or args.init_actor, continue_run=args.resume is not None)
-        settings = dict(args=vars(args), spec=asdict(SPEC), config=asdict(cfg), execution=asdict(execution),
+        settings = dict(args=vars(args), spec=asdict(runner.spec), config=asdict(cfg), execution=asdict(execution),
                         torch=torch.__version__, gpu=torch.cuda.get_device_name(), start=runner.iteration)
         if args.joint:
             settings["joint"] = env.assignment
+        if guided:
+            settings["teacher_sha256"] = runner.guide.digest
         (args.output / "settings.json").write_text(json.dumps(settings, default=str, indent=2))
         stop = runner.iteration + args.iterations
         runner.configure_logging(target_iteration=stop, log_interval=1 if args.smoke else 10)
@@ -82,6 +102,8 @@ def main():
     p.add_argument("--course", choices=("flat", "rc2027"), required=True)
     p.add_argument("--num-envs", type=int, default=100)
     p.add_argument("--joint", action="store_true", help="Split total RC2027 environments over two GPUs")
+    p.add_argument("--teacher", type=Path, help="Frozen 347-input MoE for SuperMimic distillation")
+    p.add_argument("--level", type=int, help="Fix RC2027 training to one terrain level")
     p.add_argument("--strict-rewards", action="store_true",
                    help="Learn the RC2027Strict reward and episode end from real transitions")
     p.add_argument("--seed", type=int, default=42)
@@ -93,6 +115,10 @@ def main():
     source.add_argument("--resume", type=Path)
     source.add_argument("--init-actor", type=Path)
     args = p.parse_args()
+    if args.teacher and (args.strict_rewards or not args.teacher.is_file()):
+        p.error("Provide an existing teacher checkpoint without --strict-rewards")
+    if args.level is not None and (args.course != "rc2027" or args.level < 0):
+        p.error("--level requires an RC2027 level >= 0")
     if args.strict_rewards and args.course != "rc2027":
         p.error("--strict-rewards requires --course rc2027")
     if min(args.num_envs, args.iterations, args.save_interval) < 1 or args.output.exists():
@@ -101,7 +127,8 @@ def main():
         data = read_checkpoint(args.resume or args.init_actor)
         if args.resume and args.strict_rewards != data.get("strict_rewards", False):
             p.error("Reward mode changed. Use --init-actor instead of --resume.")
-        if args.resume and (args.course != data["course"] or data["config"] != asdict(recipe(args.smoke))):
+        if args.resume and (args.course != data["course"] or data["config"] != asdict(recipe(args.smoke, bool(args.teacher)))
+                            or bool(args.teacher) != (data["format"] == GUIDED_SPEC.model_id)):
             p.error("Resume requires identical course and recipe. Use --init-actor for transfer.")
         del data
     train(args)

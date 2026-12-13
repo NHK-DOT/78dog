@@ -55,6 +55,7 @@ class Learner:
         self.ramp_start = 0
         self.actor_frozen_until = 0
         self.policy_start = config.warmup_iterations
+        self.guidance = None
 
     # 恢复代码按字段赋值时沿用设备存储，热路径只在日志或保存边界读取。
     @property
@@ -182,6 +183,12 @@ class Learner:
                     velocity_error = (velocity - target_velocity).square()
                     velocity_loss = velocity_error.mean()
                     loss = control_loss + cfg.velocity_loss_coef * velocity_loss
+                    if self.guidance is not None:
+                        imitation = self.guidance.imitation_loss(self.actor, part)
+                        loss = (imitation + cfg.velocity_loss_coef * velocity_loss
+                                + self.guidance.model_weight * control_loss / cfg.horizon)
+                        metrics["guidance/action_mse"] = (metrics.get("guidance/action_mse", 0.)
+                                                          + imitation.detach() * weight)
                     (loss * weight).backward()
                     feature_batches.append(data.features[:, :-1].flatten(0, 1).detach())
                     target_batches.append(targets.flatten().detach())

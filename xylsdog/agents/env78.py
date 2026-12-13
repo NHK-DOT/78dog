@@ -9,7 +9,8 @@ from .supermimic import EnvStep, TaskState
 
 
 class Dog78Env:
-    def __init__(self, course, num_envs, seed, device="cuda:0", *, strict_rewards=False):
+    def __init__(self, course, num_envs, seed, device="cuda:0", *, strict_rewards=False,
+                 guided=False, level=None):
         if course not in ("flat", "rc2027"):
             raise ValueError(course)
         if strict_rewards and course != "rc2027":
@@ -17,7 +18,19 @@ class Dog78Env:
         self.strict_rewards = strict_rewards
         self.course, self.num_envs, self.device = course, num_envs, device
         self.task = Dog78Task(device)
+        if guided:
+            from .guided78 import GuidedTask
+            if strict_rewards:
+                raise ValueError("Guided training uses analytical rewards")
+            self.task = GuidedTask(device)
         cfg = rc2027_strict_env_cfg()
+        if level is not None:
+            if course != "rc2027" or not 0 <= level < cfg.scene.terrain.terrain_generator.num_rows:
+                raise ValueError("Invalid RC2027 terrain level")
+            cfg.curriculum.clear()
+        elif guided and course == "rc2027":
+            cfg.curriculum["terrain_levels"].params.update(init_col_levels=(0, 0, 0, 0, 0),
+                                                            low_tier_min_level=0)
         if course == "flat":
             flat = flat_env_cfg()
             flat.scene.sensors += tuple(s for s in cfg.scene.sensors if s.name == "self_collision")
@@ -34,6 +47,11 @@ class Dog78Env:
                 or abs(model.body_mass.sum() - 32.76) > 1.e-6):
             raise ValueError("Expected 32.760 kg 78dog with 16 unlimited hinges")
         self.sim = ManagerBasedRlEnv(cfg=cfg, device=device)
+        if level is not None:
+            terrain = self.sim.scene.terrain
+            terrain.terrain_types.copy_(torch.arange(num_envs, device=device) % 5)
+            terrain.terrain_levels.fill_(level)
+            terrain.env_origins.copy_(terrain.terrain_origins[level, terrain.terrain_types])
         fields = ("base_ang_vel", "projected_gravity", "command", "joint_pos", "joint_vel",
                   "wheel_vel", "actions", "base_lin_vel", "foot_contact", "height_scan")
         dims = self.task.observation_term_dims + (3, 4, 273)
@@ -52,7 +70,7 @@ class Dog78Env:
         self.current = None
         print(f"SuperMimic 78dog | {course} | 32.760 kg | 50 Hz | 10x53 + 294 -> 12+4 | {num_envs} envs")
 
-    def _state(self, obs, memory):
+    def _state(self, obs, memory, previous=None):
         ground = obs[:, 60:333]
         ceiling = obs[:, 333:] if self.course == "rc2027" else obs.new_ones((self.num_envs, 21))
         term = self.sim.cfg.rewards["self_collision"]
@@ -63,6 +81,8 @@ class Dog78Env:
         p = torch.cat((obs[:, :6], obs[:, 9:37], obs[:, 53:56] / 2, z, ground,
                        ceiling, obs[:, 56:60], hit), -1)
         delay = torch.stack([t._active_delays for t in self.terms], -1).float()
+        if hasattr(self.task, "measured_context"):
+            delay = self.task.measured_context(self.sim, self.course, delay, previous)
         return TaskState(p, memory, obs[:, 6:9], delay)
 
     def reset(self):
@@ -81,7 +101,7 @@ class Dog78Env:
             term &= ~goal
         self.goal_fraction = goal.float().mean()
         memory = torch.cat((action, self.current.memory[:, :48]), -1)
-        final = self._state(obs["critic"], memory)
+        final = self._state(obs["critic"], memory, self.current)
         self.contact_fraction = final.physical[:, -1].mean()
         # MjLab reuses its reward buffer. Preserve the actual pre-reset transition.
         reward = (sim_reward.clone() if self.strict_rewards else

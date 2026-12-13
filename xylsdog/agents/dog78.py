@@ -1,6 +1,6 @@
 """SuperMimic dynamics, observations and objective for the 48 V, 16-axis 78dog."""
 import math
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 
 import torch
 from torch.nn import functional as F
@@ -17,6 +17,10 @@ SPEC = AlgorithmSpec(
     semantic_id="78dog_32.760kg_48v_50hz_delay4_scan273_21_roll_v2",
     heightmap_dim=294, history_length=10, model_id="supermimic_78dog_proof_v1",
 )
+
+
+GUIDED_SPEC = replace(SPEC, context_dim=15, privileged_dim=SPEC.privileged_dim + 13,
+                      model_id="supermimic_78dog_guided_v1")
 
 
 class Dog78Task:
@@ -58,7 +62,7 @@ class Dog78Task:
     def filtered_action(self, state, action):
         # Newest first. The two taps are the delayed raw values at t and t-1.
         queue = torch.cat((action, state.memory), -1).unflatten(-1, (5, 16))
-        delays = state.context.long()
+        delays = state.context[..., :2].long()
         index = torch.cat((delays[..., :1].expand_as(action[..., :12]),
                            delays[..., 1:].expand_as(action[..., 12:])), -1).unsqueeze(-2)
         now = queue.gather(-2, index).squeeze(-2)
@@ -200,8 +204,9 @@ class CourseModel(ContactModel):
 
 def read_checkpoint(path):
     data = torch.load(path, map_location="cpu", weights_only=True)
-    if (not isinstance(data, dict) or data.get("format") != SPEC.model_id
-            or data.get("spec") != asdict(SPEC) or data.get("course") not in ("flat", "rc2027")):
+    if (not isinstance(data, dict) or data.get("course") not in ("flat", "rc2027")
+            or not any(data.get("format") == s.model_id and data.get("spec") == asdict(s)
+                       for s in (SPEC, GUIDED_SPEC))):
         raise ValueError("Expected a 78dog SuperMimic checkpoint. PPO and S-Dog are incompatible.")
     return data
 
@@ -221,7 +226,8 @@ class Dog78Runner(SuperMimicRunner):
         data = read_checkpoint(path)
         if self.current is not None:
             raise RuntimeError("Load before starting the collector")
-        if continue_run and (self.env.course != data["course"] or data["config"] != asdict(self.config)
+        if continue_run and (data["spec"] != asdict(self.spec) or self.env.course != data["course"]
+                             or data["config"] != asdict(self.config)
                              or self.strict_rewards != data.get("strict_rewards", False)):
             raise ValueError("Resume requires identical course and recipe. Use --init-actor for transfer.")
         self.actor.load_state_dict(data["actor"], strict=True)
