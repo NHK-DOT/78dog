@@ -48,7 +48,9 @@ export MUJOCO_GL=egl
 - `--init-actor` 只迁移 78dog SuperMimic 的策略及其归一化统计，适合平地转赛道。世界模型和价值网络从头训练。两种加载方式互斥。只使用可信来源的文件。
 - 正式配置先用 100 轮拟合世界模型，再用 50 轮预热价值网络，从第 151 轮开始更新策略。前 150 轮策略参数未更新属于预期行为。
 
-## 两张 A10
+## 两张 A10 联合训练 RC2027
+
+[默认任务表](deploy/jobs_example.conf)从随机参数训练一个 RC2027 策略，共 100 个环境、3000 轮，每 250 轮保存一次。两张卡分别用种子 42、43 运行 50 个环境。第一张卡还负责统一决策、经验回放、世界模型和策略更新。第二张卡通过进程间管道同步动作和状态。两边共享一套策略和检查点。
 
 ```bash
 bash deploy/deploy_a10_server.sh
@@ -56,9 +58,15 @@ bash deploy/launch_2xa10.sh deploy/jobs_example.conf --dry-run
 bash deploy/launch_2xa10.sh deploy/jobs_example.conf
 ```
 
-部署脚本安装依赖并逐卡短测。已安装时可加 `--check-only`。启动器按已有 `CUDA_VISIBLE_DEVICES` 顺序分配两张卡，进程各自使用逻辑 `cuda:0`。[任务表](deploy/jobs_example.conf)默认一张跑平地、另一张跑 RC2027，各 100 个环境、3000 轮，分别保存参数，两路不交换梯度。
+部署脚本安装依赖并逐卡短测。已安装时可加 `--check-only`。启动器按 `CUDA_VISIBLE_DEVICES` 的顺序取前两张卡，未设置时取 0 和 1。分配卡号后可先运行下方短测，确认 `settings.json` 的两个设备 UUID 不同，`metrics.jsonl` 的两组 `joint/*_draws` 都增加。小模型检查点只用于相同配方的续训。
 
-在 `run_logs/<会话名>/` 查看每路的 `.log` 和 `.exit`，正常退出码为 0。检查点在 `xylsdog/runs/<会话名>/`。环境有 tmux 时默认使用 tmux，亦可指定 `--mode nohup`。显存不足可先降低环境数。双 A10 的实际显存与速度需在目标机测定。
+```bash
+CUDA_VISIBLE_DEVICES=0,1 bash deploy/joint_rc.sh --seed 42 --num-envs 20 --smoke --iterations 3 --output runs/rc_joint_check
+```
+
+`--num-envs` 为两卡合计环境数，须为正偶数。续训时追加 `--resume runs/<会话名>/rc2027/sm78_000250.pt` 并指定新的输出目录。相对路径从 `xylsdog/` 计算。任务表里的 `joint` 行独占两张卡。自定义单卡任务仍可使用原有的 0 或 1 槽位。
+
+在 `run_logs/<会话名>/` 查看 `joint_rc2027.log` 和 `joint_rc2027.exit`，正常退出码为 0。检查点在 `xylsdog/runs/<会话名>/rc2027/`。有 tmux 时默认使用 tmux，亦可指定 `--mode nohup`。实测环境和限制见[训练记录](TRAINING_PLAN.md)。
 
 ## CAD 闭环
 

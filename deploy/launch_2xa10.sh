@@ -38,7 +38,8 @@ script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 log_dir="${script_dir%/*}/run_logs/$session"
 export PATH="$HOME/.local/bin:$PATH"
 IFS=, read -r -a devices <<< "${CUDA_VISIBLE_DEVICES-0,1}"
-pattern='^[[:space:]]*([01])[[:space:]]*\|[[:space:]]*([a-zA-Z0-9_][a-zA-Z0-9_-]*)[[:space:]]*\|[[:space:]]*([^[:space:]].*)$'
+pattern='^[[:space:]]*(joint|[01])[[:space:]]*\|[[:space:]]*([a-zA-Z0-9_][a-zA-Z0-9_-]*)[[:space:]]*\|[[:space:]]*([^[:space:]].*)$'
+joint=0
 names=()
 commands=()
 line_number=0
@@ -46,10 +47,20 @@ while IFS= read -r line || [[ -n $line ]]; do
   ((++line_number))
   line=${line%$'\r'}
   [[ $line =~ ^[[:space:]]*(#|$) ]] && continue
-  [[ $line =~ $pattern ]] || fail "$config:$line_number: expected 0|1, name and command separated by |"
+  [[ $line =~ $pattern ]] || fail "$config:$line_number: expected joint, 0 or 1, name and command separated by |"
   slot=${BASH_REMATCH[1]}
   name=${BASH_REMATCH[2]}
   command=${BASH_REMATCH[3]}
+  ((joint == 0)) || fail "A joint job must be the only job"
+  if [[ $slot == joint ]]; then
+    ((${#names[@]} == 0)) || fail "A joint job must be the only job"
+    [[ -n ${devices[0]:-} && ${devices[0]} != -1 && -n ${devices[1]:-} && ${devices[1]} != -1 ]] ||
+      fail "Joint training requires two visible GPUs"
+    [[ ${devices[0]} != "${devices[1]}" ]] || fail "Joint training requires distinct GPUs"
+    joint=1
+    slot=0
+    devices[0]="${devices[0]},${devices[1]}"
+  fi
   [[ -z ${names[slot]+set} ]] || fail "$config:$line_number: duplicate GPU slot $slot"
   [[ -n ${devices[slot]:-} && ${devices[slot]} != -1 ]] || fail "GPU slot $slot is masked out"
   bash -n -c "$command" || fail "$config:$line_number: invalid Bash command"
@@ -78,6 +89,7 @@ if [[ $mode == tmux ]]; then
 fi
 for slot in "${!names[@]}"; do
   label="gpu${slot}_${names[slot]}"
+  if ((joint)); then label="joint_${names[slot]}"; fi
   run=(env "PATH=$PATH" "CUDA_VISIBLE_DEVICES=${devices[slot]}" "DOG78_SESSION=$session" MUJOCO_GL=egl OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4
        bash "$script_dir/run_job.sh" "$log_dir/$label" "${commands[slot]}" "$mode")
   if [[ $mode == tmux ]]; then

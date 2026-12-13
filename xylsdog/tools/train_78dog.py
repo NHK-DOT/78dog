@@ -1,4 +1,4 @@
-"""Train SuperMimic from 78dog MuJoCo interaction, on one visible GPU."""
+"""Train SuperMimic with one learner and one or two 78dog collectors."""
 import argparse
 from dataclasses import asdict
 import json
@@ -29,27 +29,38 @@ def recipe(smoke):
 
 def train(args):
     from agents.env78 import Dog78Env
+    from agents.joint78 import JointRC
 
     cfg = recipe(args.smoke)
     execution = ExecutionConfig(wm_compile=False, cuda_graph=False, fused_adam=True,
                                 imag_microbatch=1024, critic_microbatch=8192)
-    env = Dog78Env(args.course, args.num_envs, args.seed)
+    env = (JointRC if args.joint else Dog78Env)(args.course, args.num_envs, args.seed)
     runner = None
     try:
         args.output.mkdir(parents=True, exist_ok=False)
         runner = Dog78Runner(env, cfg, execution=execution, log_dir=args.output)
+        if args.joint and args.smoke:
+            runner.replay.audit_shards = True
         if args.resume or args.init_actor:
             runner.load(args.resume or args.init_actor, continue_run=args.resume is not None)
         settings = dict(args=vars(args), spec=asdict(SPEC), config=asdict(cfg), execution=asdict(execution),
                         torch=torch.__version__, gpu=torch.cuda.get_device_name(), start=runner.iteration)
+        if args.joint:
+            settings["joint"] = env.assignment
         (args.output / "settings.json").write_text(json.dumps(settings, default=str, indent=2))
         stop = runner.iteration + args.iterations
         runner.configure_logging(target_iteration=stop, log_interval=1 if args.smoke else 10)
         with (args.output / "metrics.jsonl").open("x", buffering=1) as log:
             while runner.iteration < stop:
-                size = min(10, args.save_interval - runner.iteration % args.save_interval,
+                # Read audit counters before the next update mutates replay state.
+                window = 1 if args.joint and args.smoke else 10
+                size = min(window, args.save_interval - runner.iteration % args.save_interval,
                            stop - runner.iteration)
                 for row in runner.learn(size):
+                    if args.joint and args.smoke:
+                        for i, gpu in enumerate(env.assignment["gpus"]):
+                            row[f"joint/gpu{gpu}_draws"] = int(runner.replay.shard_draws[i])
+                            row[f"joint/gpu{gpu}_transitions"] = runner.replay.clock * env.half
                     if not all(math.isfinite(value) for value in row.values()):
                         raise FloatingPointError(f"Invalid training metrics at {row['iteration']}")
                     print(json.dumps(row, allow_nan=False), file=log)
@@ -69,6 +80,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--course", choices=("flat", "rc2027"), required=True)
     p.add_argument("--num-envs", type=int, default=100)
+    p.add_argument("--joint", action="store_true", help="Split total RC2027 environments over two GPUs")
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--iterations", type=int, required=True, help="Additional iterations")
     p.add_argument("--save-interval", type=int, default=250)

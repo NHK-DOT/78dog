@@ -1,0 +1,8 @@
+--- mujoco_warp/_src/sensor.py
++++ mujoco_warp/_src/sensor.py
+@@ -370,4 +370,4 @@
+     xmat = cam_xmat_in[worldid, objid]
+     axis = wp.vec3(xmat[0, frame_axis], xmat[1, frame_axis], xmat[2, frame_axis])
+   else:  # UNKNOWN
+-    axis = wp.vec3(xmat[0, frame_axis], xmat[1, frame_axis], xmat[2, frame_axis])
++    axis = wp.vec3(0.0, 0.0, 0.0)

@@ -57,6 +57,8 @@ class Replay:
         self.history_storage = history_storage
         self.device_sampling = device_sampling
         self.size = self.clock = 0
+        self.audit_shards = False
+        self.shard_draws = [0, 0]
         if device_sampling:
             # 图重放读取稳定地址的当前边界；主机计数仍供写入和就绪检查使用。
             self.size_device = torch.zeros((), dtype=torch.long, device=device)
@@ -82,6 +84,7 @@ class Replay:
 
     def clear(self):
         self.size = self.clock = 0
+        self.shard_draws = [0, 0]
         if self.device_sampling:
             self.size_device.zero_()
             self.clock_device.zero_()
@@ -118,6 +121,10 @@ class Replay:
 
     def _sample_positions(self, batch, horizon, device_indices):
         rows = torch.randint(self.num_envs, (batch,), device=self.device)
+        if self.audit_shards:
+            first = int((rows < self.num_envs // 2).sum())
+            self.shard_draws[0] += first
+            self.shard_draws[1] += batch - first
         if device_indices:
             # 上界随每次重放变化；FP64量化保持近似均匀分布，随机流不同于randint。
             bound = self.size_device - horizon
