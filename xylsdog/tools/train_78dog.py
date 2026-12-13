@@ -84,8 +84,9 @@ def train(args):
                         for i, gpu in enumerate(env.assignment["gpus"]):
                             row[f"joint/gpu{gpu}_draws"] = int(runner.replay.shard_draws[i])
                             row[f"joint/gpu{gpu}_transitions"] = runner.replay.clock * env.half
-                    if not all(math.isfinite(value) for value in row.values()):
-                        raise FloatingPointError(f"Invalid training metrics at {row['iteration']}")
+                    invalid = {k: v for k, v in row.items() if not math.isfinite(v)}
+                    if invalid:
+                        raise FloatingPointError(f"Invalid training metrics at {row['iteration']}: {invalid}")
                     print(json.dumps(row, allow_nan=False), file=log)
                 if runner.iteration == stop or runner.iteration % args.save_interval == 0:
                     path = args.output / f"sm78_{runner.iteration:06d}.pt"
