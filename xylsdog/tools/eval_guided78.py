@@ -10,9 +10,9 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from agents.dog78 import ContactModel, GUIDED_SPEC, read_checkpoint
 from agents.env78 import Dog78Env
-from agents.guided78 import GuidedTask
+from agents.guided78 import GuidedTask, load_actor
 from agents.moe78 import StrictActor
-from agents.supermimic import SuperMimicConfig, append_history, make_actor
+from agents.supermimic import SuperMimicConfig, append_history
 from mjlab.envs import ManagerBasedRlEnv
 from robot.config.env_cfgs import flat_env_cfg, rc2027_strict_env_cfg
 from robot.mdp.rc2027_strict import _per_env_goal_distance
@@ -75,8 +75,7 @@ def evaluate(env, args):
         if data["format"] != GUIDED_SPEC.model_id:
             raise ValueError("Expected a guided SuperMimic checkpoint")
         config = SuperMimicConfig(**data["config"])
-        actor = make_actor(task.spec, config, task.observation_term_dims)
-        actor.load_state_dict(data["actor"], strict=True)
+        actor = load_actor(data, task, config)
         model = ContactModel(task, config.wm_hidden).to(device).eval()
         model.load_state_dict(data["world_model"], strict=True)
     else:
@@ -143,6 +142,7 @@ def evaluate(env, args):
         s = nxt
         history = append_history(history, task.observe(s))
     info = dict(kind="student" if args.student else "teacher",
+                residual=bool(args.student and data.get("residual")),
                 iteration=data["iteration"] if args.student else None,
                 checkpoint_sha256=hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
                 level=env.level, speed=args.speed, seed=args.seed, delay=2, tracks=results,

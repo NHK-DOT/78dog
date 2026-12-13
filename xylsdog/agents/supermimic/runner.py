@@ -49,7 +49,7 @@ class SuperMimicRunner:
         if collection_groups is None:
             collection_groups = torch.zeros(env.num_envs, dtype=torch.long, device=self.device)
         self.deterministic_collection_mask = stratified_collection_mask(collection_groups, cfg.collect_det_frac)
-        self.actor = make_actor(self.spec, cfg, self.task.observation_term_dims).to(self.device)
+        self.actor = self._make_actor().to(self.device)
         self.policy = self.actor
         self.model = self._make_world_model().to(self.device)
         self.critic = Critic(self.spec.privileged_dim, cfg.critic_hidden).to(self.device)
@@ -84,6 +84,9 @@ class SuperMimicRunner:
         self._collapse_strikes = 0
         self._guard_falls = 0.0
         self._guard_reset_steps = 0
+
+    def _make_actor(self):
+        return make_actor(self.spec, self.config, self.task.observation_term_dims)
 
     def _make_world_model(self):
         """默认使用通用状态模型；任务子类可指定其输出统计语义。"""

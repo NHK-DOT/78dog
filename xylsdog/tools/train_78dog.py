@@ -55,7 +55,9 @@ def train(args):
         if guided:
             from agents.guided78 import GuidedRunner
             runner = GuidedRunner(env, cfg, execution=execution, log_dir=args.output,
-                                  teacher=args.teacher, level=args.level)
+                                  teacher=args.teacher, level=args.level, residual=args.residual)
+            if args.init_dynamics:
+                runner.initialize_dynamics(args.init_dynamics)
         else:
             runner = Dog78Runner(env, cfg, execution=execution, log_dir=args.output)
         if args.joint and args.smoke:
@@ -103,6 +105,7 @@ def main():
     p.add_argument("--num-envs", type=int, default=100)
     p.add_argument("--joint", action="store_true", help="Split total RC2027 environments over two GPUs")
     p.add_argument("--teacher", type=Path, help="Frozen 347-input MoE for SuperMimic distillation")
+    p.add_argument("--residual", action="store_true", help="Embed MoE as a frozen action prior without takeover")
     p.add_argument("--level", type=int, help="Fix RC2027 training to one terrain level")
     p.add_argument("--strict-rewards", action="store_true",
                    help="Learn the RC2027Strict reward and episode end from real transitions")
@@ -114,7 +117,10 @@ def main():
     source = p.add_mutually_exclusive_group()
     source.add_argument("--resume", type=Path)
     source.add_argument("--init-actor", type=Path)
+    source.add_argument("--init-dynamics", type=Path, help="Transfer a guided world model and critic")
     args = p.parse_args()
+    if (args.residual or args.init_dynamics) and not args.teacher:
+        p.error("Residual training and guided dynamics transfer require --teacher")
     if args.teacher and (args.strict_rewards or not args.teacher.is_file()):
         p.error("Provide an existing teacher checkpoint without --strict-rewards")
     if args.level is not None and (args.course != "rc2027" or args.level < 0):
@@ -125,6 +131,8 @@ def main():
         p.error("Use positive counts and a new output directory")
     if args.resume or args.init_actor:
         data = read_checkpoint(args.resume or args.init_actor)
+        if bool(data.get("residual")) != args.residual:
+            p.error("Match --residual to the saved policy architecture")
         if args.resume and args.strict_rewards != data.get("strict_rewards", False):
             p.error("Reward mode changed. Use --init-actor instead of --resume.")
         if args.resume and (args.course != data["course"] or data["config"] != asdict(recipe(args.smoke, bool(args.teacher)))

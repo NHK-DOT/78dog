@@ -81,7 +81,8 @@ def compose(views,k,info,rows,qs,origin,speed):
         d.rectangle((x+112,y+H-22,x+112+int(350*np.clip(pos/row["target"],0,1)),y+H-17),fill=color)
         d.line((x+W-1,y,x+W-1,y+H),fill="#41576A",width=2)
     x,y=2*W,H
-    write(d,(x+28,y+37),"78DOG    /    " + ("SUPERMIMIC" if info["kind"] == "student" else "RLMoE"),19,"#74DCC9",True)
+    label = "SUPERMIMIC + S45" if info.get("residual") else ("SUPERMIMIC" if info["kind"] == "student" else "RLMoE")
+    write(d,(x+28,y+37),"78DOG    /    " + label,19,"#74DCC9",True)
     write(d,(x+28,y+88),"RC2027  五赛道仿真",34,bold=True)
     write(d,(x+28,y+143),f"第 {info['iteration']:,} 轮" if info["kind"] == "student" else "教师对照",30,"#FFFFFF",True)
     write(d,(x+W-28,y+143),f"通过 {passed} / 5",27,"#58E1B2" if passed else "#FFB36F",True,"rm")

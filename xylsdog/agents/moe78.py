@@ -30,6 +30,8 @@ class StrictActor(nn.Module):
             nn.Linear(379, 512), nn.ELU(), nn.Linear(512, 256), nn.ELU(),
             nn.Linear(256, 128), nn.ELU(), nn.Linear(128, 16),
         )
+        if checkpoint is None:  # Fully populated by the enclosing residual checkpoint.
+            return
         weights = torch.load(checkpoint, map_location="cpu", weights_only=True)["actor_state_dict"]
         # Deterministic Gaussian mean uses the MLP output and no learned standard deviation.
         self.load_state_dict({k: v for k, v in weights.items() if k != "distribution.log_std_param"})
