@@ -1,11 +1,12 @@
 """SuperMimic dynamics, observations and objective for the 48 V, 16-axis 78dog."""
 import math
-from dataclasses import asdict
+from dataclasses import asdict, dataclass
 
 import torch
 from torch.nn import functional as F
 
 from .supermimic import AlgorithmSpec, SuperMimicRunner, TaskState, WorldModel
+from .supermimic.buffer import Window
 
 # Physical = scaled omega, projected gravity, relative leg q, scaled leg and
 # wheel speeds, body velocity (SI), base height, scans, four contacts, self hit.
@@ -149,6 +150,54 @@ class ContactModel(WorldModel):
                 + .25 * events[..., :4].mean(-1) + events[..., 4])
 
 
+@dataclass
+class CourseBatch:
+    dynamics: Window
+    state: TaskState
+    action: torch.Tensor
+    reward: torch.Tensor
+    done: torch.Tensor
+
+    @property
+    def valid(self):
+        return self.dynamics.valid
+
+
+class CourseModel(ContactModel):
+    """Predict MjLab's step reward and finite-episode continuation from real transitions."""
+
+    def __init__(self, task, hidden):
+        super().__init__(task, hidden)
+        # Physics sees the delayed action. Penalties also depend on the current command
+        # and raw action change, which are not recoverable from that delayed action.
+        width = task.model_input_dim + self.spec.command_dim + self.spec.action_dim
+        self.outcome = torch.nn.Sequential(torch.nn.Linear(width, 128), torch.nn.SiLU(),
+                                           torch.nn.Linear(128, 64), torch.nn.SiLU(),
+                                           torch.nn.Linear(64, 2))
+        # A 50% initial hazard would eliminate nearly the entire imagined horizon.
+        torch.nn.init.constant_(self.outcome[-1].bias[1:], -6.)
+
+    def outcome_logits(self, state, action, inputs):
+        change = action - state.memory[..., :self.spec.action_dim]
+        x = torch.cat((self.input_norm(inputs), state.command, change), -1)
+        return self.outcome(x.clamp(-5., 5.)).unbind(-1)
+
+    def predict_outcome(self, state, action, inputs, predicted):
+        reward, logit = self.outcome_logits(state, action, inputs)
+        # Retain the known tilt/height limits even for unseen falls.
+        stop = torch.maximum(logit.sigmoid(), self.task.soft_termination(predicted))
+        return reward, stop
+
+    def loss(self, batch):
+        physical = super().loss(batch.dynamics)
+        inputs = self.task.model_input(batch.state, batch.action)
+        reward, logit = self.outcome_logits(batch.state, batch.action, inputs)
+        # Uniform single steps include the terminal transition. Never train dynamics
+        # against the post-reset observation or overweight the failure archive.
+        return (physical + F.mse_loss(reward, batch.reward)
+                + F.binary_cross_entropy_with_logits(logit, batch.done.float()))
+
+
 def read_checkpoint(path):
     data = torch.load(path, map_location="cpu", weights_only=True)
     if (not isinstance(data, dict) or data.get("format") != SPEC.model_id
@@ -159,18 +208,21 @@ def read_checkpoint(path):
 
 class Dog78Runner(SuperMimicRunner):
     def __init__(self, env, config, **kwargs):
+        self.strict_rewards = getattr(env, "strict_rewards", False)
         super().__init__(env, config, **kwargs)
         self.learner.actor_frozen_until = config.warmup_iterations + config.critic_warmup_iterations
 
     def _checkpoint_state(self):
         return {**super()._checkpoint_state(), "course": self.env.course,
+                "strict_rewards": self.strict_rewards,
                 "lr_multiplier": self.learner.lr_multiplier, "ramp_start": self.learner.ramp_start}
 
     def load(self, path, *, continue_run=True):
         data = read_checkpoint(path)
         if self.current is not None:
             raise RuntimeError("Load before starting the collector")
-        if continue_run and (self.env.course != data["course"] or data["config"] != asdict(self.config)):
+        if continue_run and (self.env.course != data["course"] or data["config"] != asdict(self.config)
+                             or self.strict_rewards != data.get("strict_rewards", False)):
             raise ValueError("Resume requires identical course and recipe. Use --init-actor for transfer.")
         self.actor.load_state_dict(data["actor"], strict=True)
         if continue_run:
@@ -184,8 +236,28 @@ class Dog78Runner(SuperMimicRunner):
             self._remember_safe_policy()
 
     def _make_world_model(self):
-        return ContactModel(self.task, self.config.wm_hidden)
+        model = CourseModel if self.strict_rewards else ContactModel
+        return model(self.task, self.config.wm_hidden)
+
+    def _model_batch(self, *, device_indices=False):
+        window = super()._model_batch(device_indices=device_indices)
+        if not self.strict_rewards:
+            return window
+        replay = self.replay
+        rows, slots = replay.sample_window_indices(self.config.wm_batch, 0, device_indices=device_indices)
+        idx = (slots, rows)
+        return CourseBatch(window, replay.states.index(idx), replay.actions[idx],
+                           replay.rewards[idx], replay.done[idx])
 
     def _collection_step_metrics(self):
-        return {"dog78/self_contact_fraction": self.env.contact_fraction,
-                "dog78/goal_fraction": self.env.goal_fraction}
+        metrics = {"dog78/self_contact_fraction": self.env.contact_fraction,
+                   "dog78/goal_fraction": self.env.goal_fraction}
+        if self.strict_rewards:
+            # Report prediction errors on the freshly collected step before fitting it.
+            slot = (self.replay.clock - 1) % self.replay.capacity
+            state = self.replay.states.index(slot)
+            action = self.replay.actions[slot]
+            reward, logit = self.model.outcome_logits(state, action, self.task.model_input(state, action))
+            metrics["dog78/reward_mae"] = (reward - self.replay.rewards[slot]).abs().mean()
+            metrics["dog78/end_brier"] = (logit.sigmoid() - self.replay.done[slot].float()).square().mean()
+        return metrics

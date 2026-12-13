@@ -77,6 +77,7 @@ class Replay:
             self.history_offsets = torch.arange(spec.history_length - 1, -1, -1, device=device)
         self.done = torch.zeros(capacity, num_envs, device=device, dtype=torch.bool)
         self.terminated = torch.zeros_like(self.done)
+        self.rewards = torch.zeros(capacity, num_envs, device=device)
 
     def _state_storage(self, shape):
         widths = (self.spec.state_dim, self.spec.memory_dim, self.spec.command_dim, self.spec.context_dim)
@@ -99,6 +100,7 @@ class Replay:
         self.actions[slot].copy_(action)
         self.done[slot].copy_(result.terminated | result.truncated)
         self.terminated[slot].copy_(result.terminated)
+        self.rewards[slot].copy_(result.reward)
         if self.history_storage == "full":
             self.histories[slot].copy_(history)
         else:

@@ -39,8 +39,11 @@ class Imagination:
             features = self.task.privileged_from_heightmap(state, heightmap)
         inputs = self.task.model_input_from_heightmap(state, action, heightmap)
         predicted = self.model.predict_from_input(state, action, inputs)[0]
-        failure = self.task.soft_termination(predicted)
-        reward = self.task.reward(state, action, predicted, failure)
+        if hasattr(self.model, "predict_outcome"):
+            reward, failure = self.model.predict_outcome(state, action, inputs, predicted)
+        else:
+            failure = self.task.soft_termination(predicted)
+            reward = self.task.reward(state, action, predicted, failure)
         frame = self.task.observe(predicted, noisy=True)
         return predicted, append_history(history, frame), reward, failure, features
 

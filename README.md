@@ -68,6 +68,20 @@ CUDA_VISIBLE_DEVICES=0,1 bash deploy/joint_rc.sh --seed 42 --num-envs 20 --smoke
 
 在 `run_logs/<会话名>/` 查看 `joint_rc2027.log` 和 `joint_rc2027.exit`，正常退出码为 0。检查点在 `xylsdog/runs/<会话名>/rc2027/`。有 tmux 时默认使用 tmux，亦可指定 `--mode nohup`。实测环境和限制见[训练记录](TRAINING_PLAN.md)。
 
+### 用 RC2027Strict 仿真奖励训练世界模型
+
+可选的 `--strict-rewards` 让 SuperMimic 学习与 StrictMoE 同一套仿真环境的每步奖励和回合结束概率。两个采样器使用相同模式。策略在想象推演时采用预测得分和结束概率，同时保留机身高度与倾斜限制。未提供该参数时沿用原奖励。两种模式均不读取 MoE 权重。
+
+在两张已分配的卡上运行下面的任务表。环境数为两卡合计，默认 200。先用 `--dry-run` 核对设备和输出目录。
+
+```bash
+CUDA_VISIBLE_DEVICES=1,3 DOG78_ENVS=400 DOG78_ITERATIONS=3000 bash deploy/launch_2xa10.sh deploy/jobs_rc_strict.conf --dry-run
+```
+
+正式启动时去掉 `--dry-run`。续训需要相同奖励模式，跨模式仅用 `--init-actor` 迁移策略。训练从回放中均匀抽取单步样本，标签包含到达终点、失败和超时。多步动力学继续排除跨重置转移。`dog78/reward_mae` 和 `dog78/end_brier` 记录新采样上的预测误差。结束概率包含超时，模型没有显式剩余时间输入，需结合各类终止次数检查误差。两项指标均不能代替通关测试。
+
+单 A10 验证时，200 环境跑到第 165 轮，切换为 400 环境后从同一检查点续到第 195 轮。第 171 至 195 轮采集 25,200 个仿真样本，累计迭代时间 13.22 秒。仅验证采样与更新链路，尚未验证新模式的双卡吞吐和五赛道通过率。
+
 ## CAD 闭环
 
 使用包内训练环境或另装 MuJoCo、PyTorch、NumPy 的 CPU 环境。下例用同一套 50 Hz 控制、0.40 m/s 指令和两拍延迟测试。两次输出各用一个新目录。

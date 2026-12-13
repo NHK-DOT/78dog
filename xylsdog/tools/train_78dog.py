@@ -34,7 +34,8 @@ def train(args):
     cfg = recipe(args.smoke)
     execution = ExecutionConfig(wm_compile=False, cuda_graph=False, fused_adam=True,
                                 imag_microbatch=1024, critic_microbatch=8192)
-    env = (JointRC if args.joint else Dog78Env)(args.course, args.num_envs, args.seed)
+    env = (JointRC if args.joint else Dog78Env)(args.course, args.num_envs, args.seed,
+                                                strict_rewards=args.strict_rewards)
     runner = None
     try:
         args.output.mkdir(parents=True, exist_ok=False)
@@ -81,6 +82,8 @@ def main():
     p.add_argument("--course", choices=("flat", "rc2027"), required=True)
     p.add_argument("--num-envs", type=int, default=100)
     p.add_argument("--joint", action="store_true", help="Split total RC2027 environments over two GPUs")
+    p.add_argument("--strict-rewards", action="store_true",
+                   help="Learn the RC2027Strict reward and episode end from real transitions")
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--iterations", type=int, required=True, help="Additional iterations")
     p.add_argument("--save-interval", type=int, default=250)
@@ -90,10 +93,14 @@ def main():
     source.add_argument("--resume", type=Path)
     source.add_argument("--init-actor", type=Path)
     args = p.parse_args()
+    if args.strict_rewards and args.course != "rc2027":
+        p.error("--strict-rewards requires --course rc2027")
     if min(args.num_envs, args.iterations, args.save_interval) < 1 or args.output.exists():
         p.error("Use positive counts and a new output directory")
     if args.resume or args.init_actor:
         data = read_checkpoint(args.resume or args.init_actor)
+        if args.resume and args.strict_rewards != data.get("strict_rewards", False):
+            p.error("Reward mode changed. Use --init-actor instead of --resume.")
         if args.resume and (args.course != data["course"] or data["config"] != asdict(recipe(args.smoke))):
             p.error("Resume requires identical course and recipe. Use --init-actor for transfer.")
         del data

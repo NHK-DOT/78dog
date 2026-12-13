@@ -31,6 +31,8 @@ def check_transitions(env):
         action = .1 * torch.randn(10, 16, device=env.device)
         filtered = env.task.filtered_action(state, action)
         result = env.step(action)
+        if env.strict_rewards:
+            torch.testing.assert_close(result.reward, env.sim.reward_buf)
         torch.testing.assert_close(filtered, torch.cat([t._raw_actions for t in env.terms], dim=-1))
         torch.testing.assert_close(env.task.observe(result.final_state), env.sim.obs_buf["critic"][:, :53])
         state = result.next_state
@@ -60,13 +62,29 @@ def check_learning(env, directory):
     try:
         modules = (run.actor, run.critic, run.model)
         initial = [torch.nn.utils.parameters_to_vector(m.parameters()).detach() for m in modules]
+        if env.strict_rewards:
+            before_head = run.model.outcome[-1].weight.detach().clone()
         run.learn(2)
+        if env.strict_rewards:
+            assert (run.model.outcome[-1].weight != before_head).any(dim=1).all()
+            env.sim.episode_length_buf[0] = env.sim.max_episode_length - 1
+            run.collect(1)
+            slot = (run.replay.clock - 1) % run.replay.capacity
+            assert run.replay.done[slot, 0] and not run.replay.terminated[slot, 0]
+            assert torch.isfinite(run.replay.rewards[slot]).all()
+            print("[OK] Both outcome heads updated, timeout retained in replay")
         for before, module in zip(initial, modules):
             after = torch.nn.utils.parameters_to_vector(module.parameters()).detach()
             assert torch.isfinite(after).all() and not torch.equal(before, after)
         seed = run.replay.sample_seeds(16)
         state = seed.state
         action = run.actor(seed.history, env.task.actor_heightmap(state), env.task.actor_mask(state))
+        if env.strict_rewards:
+            inputs = env.task.model_input(state, action)
+            score, stop = run.model.predict_outcome(state, action, inputs, run.model(state, action))
+            assert ((stop >= 0) & (stop <= 1)).all()
+            grad, = torch.autograd.grad((score - stop).sum(), action)
+            assert torch.isfinite(grad).all() and grad.abs().max() > 0
         # Propagate through enough steps for even a three-cycle delay to expire.
         for i in range(4):
             state = run.model(state, action if i == 0 else torch.zeros_like(action))
@@ -102,8 +120,8 @@ def main():
             except ValueError:
                 continue
             raise AssertionError("Foreign checkpoint accepted")
-        for course in ("flat", "rc2027"):
-            env = Dog78Env(course, 10, 42)
+        for course, strict in (("flat", False), ("rc2027", False), ("rc2027", True)):
+            env = Dog78Env(course, 10, 42, strict_rewards=strict)
             try:
                 check_transitions(env)
                 check_learning(env, directory)

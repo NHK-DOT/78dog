@@ -7,13 +7,13 @@ import torch
 from .supermimic import TaskState, EnvStep
 
 
-def _worker(pipe, gpu, count, seed):
+def _worker(pipe, gpu, count, seed, strict_rewards):
     # Spawn starts a fresh interpreter. Bind before importing the simulator.
     os.environ["CUDA_VISIBLE_DEVICES"] = gpu
     env = None
     try:
         from .env78 import Dog78Env
-        env = Dog78Env("rc2027", count, seed)
+        env = Dog78Env("rc2027", count, seed, strict_rewards=strict_rewards)
         print(f"[worker] gpu={gpu} seed={seed} envs={count}", flush=True)
         pipe.send(("ready", str(torch.cuda.get_device_properties(0).uuid)))
         with torch.no_grad():
@@ -46,7 +46,7 @@ class JointRC:
     course = "rc2027"
     device = "cuda:0"
 
-    def __init__(self, course, num_envs, seed):
+    def __init__(self, course, num_envs, seed, *, strict_rewards=False):
         from .env78 import Dog78Env
         devices = os.environ.get("CUDA_VISIBLE_DEVICES", "").split(",")
         if course != self.course or num_envs < 2 or num_envs % 2:
@@ -57,12 +57,14 @@ class JointRC:
         self.half = num_envs // 2
         ctx = mp.get_context("spawn")
         self.pipe, child = ctx.Pipe()
-        self.proc = ctx.Process(target=_worker, args=(child, devices[1], self.half, seed + 1), daemon=True)
+        self.strict_rewards = strict_rewards
+        self.proc = ctx.Process(target=_worker, args=(child, devices[1], self.half, seed + 1, strict_rewards),
+                                daemon=True)
         self.proc.start()
         child.close()
         self.local = None
         try:
-            self.local = Dog78Env(course, self.half, seed)
+            self.local = Dog78Env(course, self.half, seed, strict_rewards=strict_rewards)
             self.task = self.local.task
             ids = [str(torch.cuda.get_device_properties(0).uuid), self._receive("ready")]
             if ids[0] == ids[1]:

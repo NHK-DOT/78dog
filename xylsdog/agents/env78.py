@@ -9,9 +9,12 @@ from .supermimic import EnvStep, TaskState
 
 
 class Dog78Env:
-    def __init__(self, course, num_envs, seed, device="cuda:0"):
+    def __init__(self, course, num_envs, seed, device="cuda:0", *, strict_rewards=False):
         if course not in ("flat", "rc2027"):
             raise ValueError(course)
+        if strict_rewards and course != "rc2027":
+            raise ValueError("Strict rewards require RC2027")
+        self.strict_rewards = strict_rewards
         self.course, self.num_envs, self.device = course, num_envs, device
         self.task = Dog78Task(device)
         cfg = rc2027_strict_env_cfg()
@@ -69,7 +72,7 @@ class Dog78Env:
         return self.current
 
     def step(self, action):
-        obs, _, term, trunc, _ = self.sim.step(action)
+        obs, sim_reward, term, trunc, _ = self.sim.step(action)
         term, trunc = term.clone(), trunc.clone()
         goal = torch.zeros_like(term)
         if self.course == "rc2027":
@@ -80,7 +83,9 @@ class Dog78Env:
         memory = torch.cat((action, self.current.memory[:, :48]), -1)
         final = self._state(obs["critic"], memory)
         self.contact_fraction = final.physical[:, -1].mean()
-        reward = self.task.reward(self.current, action, final, term.float())
+        # MjLab reuses its reward buffer. Preserve the actual pre-reset transition.
+        reward = (sim_reward.clone() if self.strict_rewards else
+                  self.task.reward(self.current, action, final, term.float()))
         done_ids = (term | trunc).nonzero().flatten()
         following = final
         version = self.version.clone()
